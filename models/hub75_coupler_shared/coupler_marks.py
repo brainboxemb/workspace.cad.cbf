@@ -1,91 +1,64 @@
 """The marks on the back of a coupler: a ruler, and holes to measure from.
 
-Both lie along the arms of the coupler. An arm goes RIGHT, LEFT, UP or DOWN from the
-middle, and has a length from the middle to its end.
+Both lie along the arms of the coupler. Each function is for the arm to the right or the
+arm up, and the coupler repeats what it gives for its other arms.
 """
 
 from cbf import Axis, Linear, Outline, Plane, Rectangle, Sketch, cadmath
 from cbf.helpers import half
 
-# How an arm goes over the drawing: along x and along y.
-RIGHT, LEFT = (1, 0), (-1, 0)
-UP, DOWN = (0, 1), (0, -1)
-
 PITCH = 10  # from one long line to the next, and from hole to hole
 END_MARGIN = 4  # stay this far from the end of an arm
 LINE_WIDTH = 0.8
+SHORT_LINE, LONG_LINE = 2.2, 4
+FIRST_HOLE = 2 * PITCH  # the screws and the pins are before it
 HOLE_DIAMETER = 3
 BOTTOM_DIAMETER = 2  # of a measuring hole, where it is tapered
 
 
-def ruler(base, arms):
-    """What to cut away for the lines: a cross in the middle, and a line for every 5 mm.
+def middle_cross():
+    """Draw the cross in the middle, which is 0 of the ruler."""
+    Rectangle(6, LINE_WIDTH)
+    Rectangle(LINE_WIDTH, 6)
 
-    `base` is the thickness of the base. Each arm is `(direction, length, first)`, where
-    `first` is the number of its first line: 1 is at 5 mm, 2 at 10 mm.
 
-    An arm to the right, with first=3 to stay clear of a screw:
+def lines_to_the_right(line, first, length):
+    """Draw a row of lines on the arm to the right, one for every 10 mm.
 
-          |
-        --+--   O    .    |    .    |    .
-          |          |    |    |    |    |
-                     '    |    '    |    '
-          0     8    15   20   25   30   35       X in mm
-              screw  3    4    5    6    7        number of the line
-
-    At every 10 mm the line is long, and halfway it is short.
+    `line` is how long each line is: SHORT_LINE or LONG_LINE. The first one is at
+    `first`, and `length` goes from the middle to the end of the arm.
     """
-    with Sketch(Plane.XZ.offset(base)) as drawing:
-        Rectangle(6, LINE_WIDTH)
-        Rectangle(LINE_WIDTH, 6)
-        for direction, length, first in arms:
-            # The long lines and the short ones are a row each.
-            _row_of_lines(direction, length, first)
-            _row_of_lines(direction, length, first + 1)
-    return drawing.extrude(-cadmath.min(0.4, base - 0.2))
+    start = Rectangle(LINE_WIDTH, line).at(x=first)
+    return start.pattern(Linear(_lines_along(first, length), x=PITCH))
 
 
-def _row_of_lines(direction, length, first):
-    """Draw line `first` of an arm, and every second line after it."""
-    x, y = direction
-    step = PITCH / 2
-    last = cadmath.floor((length - END_MARGIN - half(LINE_WIDTH)) / step)
-    count = cadmath.floor(half(last - first)) + 1
-
-    line = 4 if first % 2 == 0 else 2.2
-    size = (LINE_WIDTH, line) if x else (line, LINE_WIDTH)  # across the arm
-    shape = Rectangle(*size).at(x * first * step, y * first * step)
-    shape.pattern(Linear(count, x=x * PITCH, y=y * PITCH))
+def lines_up(line, first, length):
+    """Draw a row of lines on the arm up, just as `lines_to_the_right`."""
+    start = Rectangle(line, LINE_WIDTH).at(y=first)
+    return start.pattern(Linear(_lines_along(first, length), y=PITCH))
 
 
-def cut_measuring_holes(body, base, rows):
-    """Cut blind holes in the back of `body`, at every 10 mm.
-
-    `base` is the thickness of the base. Each row is `(direction, length, beside)`: the
-    arm, and how far the row lies beside its middle, to the right or up.
-
-    One row, on an arm to the right:
-
-        |                                       | end of the arm
-        |                 O      O      O       |
-        +---------------------------------------|-- X
-        0                20     30     40       length
-
-    CBF makes the first hole of a row and repeats that cut, so the number of holes can
-    follow the length of the arm.
-    """
-    for (x, y), length, beside in rows:
-        # The first hole is at 20 mm, because the screws and the pins are before it.
-        room = length - END_MARGIN - half(HOLE_DIAMETER)
-        count = cadmath.floor(room / PITCH) - 1
-        first = (2 * PITCH * x, beside) if x else (beside, 2 * PITCH * y)
-        hole = _measuring_hole(base).at(x=first[0], z=first[1])
-        body = body - hole.pattern(Linear(count, x=x * PITCH, z=y * PITCH))
-    return body
+def _lines_along(first, length):
+    """How many lines fit, when the first one is at `first`."""
+    room = length - END_MARGIN - half(LINE_WIDTH) - first
+    return cadmath.floor(room / PITCH) + 1
 
 
-def _measuring_hole(base):
+def line_depth(base):
+    """How deep the lines are: less in a thin base."""
+    return cadmath.min(0.4, base - 0.2)
+
+
+def holes_along(length):
+    """How many measuring holes fit in one row on an arm, from FIRST_HOLE."""
+    room = length - END_MARGIN - half(HOLE_DIAMETER) - FIRST_HOLE
+    return cadmath.floor(room / PITCH) + 1
+
+
+def measuring_hole(base):
     r"""One blind hole with a tapered bottom, with its axis on Y.
+
+    `base` is the thickness of the base.
 
     The right half of a hole, with the back at the bottom:
 
