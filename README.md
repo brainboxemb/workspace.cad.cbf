@@ -4,16 +4,26 @@ Here we work on new CAD models made with [CBF](https://github.com/brainboxemb/li
 A model may be half done. When it is finished, it goes to the
 [catalog](https://github.com/brainboxemb/catalog.cad.cbf).
 
+**[See all models, with pictures](https://github.com/brainboxemb/workspace.cad.cbf/tree/build/main)**
+
 | | Workspace | Catalog |
 | --- | --- | --- |
 | Models | being worked on | finished |
-| GitHub checks | that it builds in SolidCraft and MitCAD | also its volume and size, and makes pictures |
-| Expected values in the header | not needed | needed |
+| Must build in SolidCraft and MitCAD | yes | yes |
+| Expected volume and size in the header | compared when they are there | needed |
+| A model that fails | is shown as refused | stops the output |
+
+After every merge, GitHub writes the output to
+[`build/main`](https://github.com/brainboxemb/workspace.cad.cbf/tree/build/main): for each model a
+page with its source, pictures, measurements, commands and STEP files. It is made with
+[the tools of the catalog](https://github.com/brainboxemb/catalog.cad.cbf/blob/main/docs/architecture/workspace.md),
+so it looks the same. To see the pages of a pull request, start the workflow `Check` under Actions
+with its number. That writes `build/pr-N`.
 
 ## Set up
 
 Put the catalog beside this repository. Its models can then be used here, and it brings the
-right version of CBF.
+tools and the right version of CBF.
 
 ```sh
 git clone https://github.com/brainboxemb/workspace.cad.cbf
@@ -33,8 +43,9 @@ that you use it. For MitCAD, put `mitcad-cli` on the PATH.
 2. Check that it builds:
 
    ```sh
-   .venv/bin/python build.py                    # all models, in SolidCraft
-   .venv/bin/python build.py hub --cad mitcad   # models with "hub" in their name, in MitCAD
+   .venv/bin/python workspace.py measure                      # all models, in both programs
+   .venv/bin/python workspace.py measure hub --cad mitcad     # models with "hub" in their name
+   .venv/bin/python workspace.py output                       # make the pages, in build/output/
    ```
 
 **Use a model from the catalog** with its name: `import star_knob`, and then
