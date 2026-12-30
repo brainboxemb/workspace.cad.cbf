@@ -4,7 +4,7 @@ Both lie along the arms of the coupler. An arm goes RIGHT, LEFT, UP or DOWN from
 middle, and has a length from the middle to its end.
 """
 
-from cbf import Circle, Linear, Plane, Rectangle, Sketch, cadmath
+from cbf import Axis, Linear, Outline, Plane, Rectangle, Sketch, cadmath
 from cbf.helpers import half
 
 # How an arm goes over the drawing: along x and along y.
@@ -15,6 +15,7 @@ PITCH = 10  # from one long line to the next, and from hole to hole
 END_MARGIN = 4  # stay this far from the end of an arm
 LINE_WIDTH = 0.8
 HOLE_DIAMETER = 3
+BOTTOM_DIAMETER = 2  # of a measuring hole, where it is tapered
 
 
 def ruler(base, arms):
@@ -57,37 +58,58 @@ def _row_of_lines(direction, length, first):
     shape.pattern(Linear(count, x=x * PITCH, y=y * PITCH))
 
 
-def measuring_holes(base, rows):
-    """What to cut away for blind holes at every 10 mm.
+def cut_measuring_holes(body, base, rows):
+    """Cut blind holes in the back of `body`, at every 10 mm.
 
     `base` is the thickness of the base. Each row is `(direction, length, beside)`: the
     arm, and how far the row lies beside its middle, to the right or up.
 
-    Cut through one hole, with the back at the bottom:
+    One row, on an arm to the right:
 
-             .--.
-           .-'  '-.       2 wide, up to 2 mm deep
-           |      |       3 wide, up to 0.5 mm less deep
-        ---'      '---    the back
+        |                                       | end of the arm
+        |                 O      O      O       |
+        +---------------------------------------|-- X
+        0                20     30     40       length
+
+    CBF makes the first hole of a row and repeats that cut, so the number of holes can
+    follow the length of the arm.
+    """
+    for (x, y), length, beside in rows:
+        # The first hole is at 20 mm, because the screws and the pins are before it.
+        room = length - END_MARGIN - half(HOLE_DIAMETER)
+        count = cadmath.floor(room / PITCH) - 1
+        first = (2 * PITCH * x, beside) if x else (beside, 2 * PITCH * y)
+        hole = _measuring_hole(base).at(x=first[0], z=first[1])
+        body = body - hole.pattern(Linear(count, x=x * PITCH, z=y * PITCH))
+    return body
+
+
+def _measuring_hole(base):
+    r"""One blind hole with a tapered bottom, with its axis on Y.
+
+    The right half of a hole, with the back at the bottom:
+
+        Y
+        |
+        5--4           the bottom, 2 wide
+        |   \
+        |    3         0.5 mm lower it is 3 wide
+        |    |
+        1----2         the back
     """
     # A thin base gets less deep holes, so that a floor of at least 0.7 is left.
     depth = cadmath.min(2, base - 0.7)
-    step = cadmath.min(0.5, half(depth))
-    wide = _holes(base, rows, HOLE_DIAMETER, depth - step)
-    return wide + _holes(base, rows, 2, depth)
-
-
-def _holes(base, rows, diameter, depth):
-    """All holes of the rows, with one diameter and one depth."""
-    with Sketch(Plane.XZ.offset(base)) as drawing:
-        for (x, y), length, beside in rows:
-            # The first hole is at 20 mm, because the screws and the pins are before it.
-            room = length - END_MARGIN - half(HOLE_DIAMETER)
-            count = cadmath.floor(room / PITCH) - 1
-            first = (2 * PITCH * x, beside) if x else (beside, 2 * PITCH * y)
-            hole = Circle(d=diameter).at(*first)
-            hole.pattern(Linear(count, x=x * PITCH, y=y * PITCH))
-    return drawing.extrude(-depth)
+    taper = cadmath.min(0.5, half(depth))
+    with Sketch(Plane.XY) as section:
+        (
+            Outline(0, -base)  # 1
+            .right(half(HOLE_DIAMETER))  # 2
+            .up(depth - taper)  # 3
+            .line_to(half(BOTTOM_DIAMETER), depth - base)  # 4
+            .line_to(0, depth - base)  # 5
+            .close()
+        )
+    return section.revolve(Axis.Y)
 
 
 def middle_of(half_width):

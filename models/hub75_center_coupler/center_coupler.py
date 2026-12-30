@@ -33,7 +33,7 @@ from cbf import (
     component,
 )
 from cbf.helpers import half
-from coupler_marks import DOWN, LEFT, RIGHT, UP, measuring_holes, middle_of, ruler
+from coupler_marks import DOWN, LEFT, RIGHT, UP, cut_measuring_holes, middle_of, ruler
 from coupler_mounting import bushing_room, pin, ridge, screw_hole
 from hub75_panel import BAY_RADIUS, PIN_X, PIN_Z, RIB_X, RIB_Z, SCREW_X
 
@@ -66,7 +66,8 @@ class CenterCoupler:
         body = body + pin().at(x=-PIN_X, z=PIN_Z).pattern(TWICE)
         body = body + ridge(self.size, self.ridge, self.fit)
         if self.marks:
-            body = body - self._ruler() - self._measuring_holes()
+            body = body - self._ruler()
+            body = cut_measuring_holes(body, self.base, self._rows_of_holes())
         return body
 
     # --- Sizes that follow from the others -------------------------------------------
@@ -182,8 +183,8 @@ class CenterCoupler:
             ],
         )
 
-    def _measuring_holes(self):
-        """Two rows of holes on each arm."""
+    def _rows_of_holes(self):
+        """Where the measuring holes are: two rows on each arm."""
         beside_x, beside_z = middle_of(self._arm_x), middle_of(self._arm_z)
         rows = [
             (arm, self._half, z) for arm in (RIGHT, LEFT) for z in (-beside_z, beside_z)
@@ -191,7 +192,7 @@ class CenterCoupler:
         rows += [
             (arm, self._half, x) for arm in (UP, DOWN) for x in (-beside_x, beside_x)
         ]
-        return measuring_holes(self.base, rows)
+        return rows
 
 
 def _in_four_quarters(shape):
