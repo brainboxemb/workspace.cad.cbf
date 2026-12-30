@@ -1,0 +1,200 @@
+"""The coupler in the middle of a display, where the corners of four HUB75 panels meet.
+
+It is screwed on the back of the panels and keeps them in line.
+
+How it lies: the panels touch the plane Y = 0, with X to the right and Z up. The base is
+behind them, at -Y. What goes into the panels is at +Y.
+
+    Seen from the back:            Seen from above:
+
+              Z                                   Y
+          .---|---.                    guide  pin | ridge
+          |   |   |                       _    .  |   .    _
+     .----'   |   '----.                 | |  _|_ | _|_   | |
+     |        O--------|--- X        ----+-+-+---+-+---+--+-+---- X
+     '----.       .----'             |                         |  base
+          |       |                  '-------------------------'
+          '-------'
+
+The sizes of the panel, the screw holes and pins, and the marks on the back are in
+`hub75_coupler_shared/`. The couplers at the edges and corners need them too.
+"""
+
+from cbf import (
+    Axis,
+    Circular,
+    Edges,
+    Outline,
+    Plane,
+    Rectangle,
+    Sketch,
+    Solid,
+    cadmath,
+    component,
+)
+from coupler_marks import DOWN, LEFT, RIGHT, UP, measuring_holes, middle_of, ruler
+from coupler_mounting import bushing_room, pin, ridge, screw_hole
+from hub75_panel import BAY_RADIUS, PIN_X, PIN_Z, RIB_X, RIB_Z, SCREW_X
+
+END_RADIUS = 6  # the round corners at the end of an arm
+TWICE = Circular(2, axis=Axis.Y)  # here, and half a turn further
+
+
+@component(name="Center coupler", color="#b80d0a")
+class CenterCoupler(Solid):
+    """A cross that joins four panels."""
+
+    size = 80  # length of each arm, from end to end
+    wall = 4  # thickness of the guides
+    base = 3  # thickness of the cross
+    guide = 6  # how far the guides go into the panels
+    fit = 0.25  # space between the coupler and the panels
+    screw = 3.4  # hole for an M3 screw
+    ridge = 4  # how far the ridge goes between the panels
+    marks = True  # the ruler and the measuring holes on the back
+
+    def build(self):
+        body = self._cross_with_guides()
+        # Two of the four guides would touch a bushing.
+        room = bushing_room(self.guide + 1).at(x=-PIN_X, z=PIN_Z)
+        screw = screw_hole(self.base, self.screw).at(x=SCREW_X)
+        body = body - room.pattern(TWICE) - screw.pattern(TWICE)
+        body = body + pin().at(x=-PIN_X, z=PIN_Z).pattern(TWICE)
+        body = body + ridge(self.size, self.ridge, self.fit)
+        if self.marks:
+            body = body - self._ruler() - self._measuring_holes()
+        return body
+
+    # --- Sizes that follow from the others -------------------------------------------
+
+    @property
+    def _half(self):
+        """From the middle to the end of an arm."""
+        return self.size / 2
+
+    @property
+    def _arm_x(self):
+        """Half the width of the upright arm: up to the outside of its guides."""
+        return RIB_X + self.fit + self.wall
+
+    @property
+    def _arm_z(self):
+        """Half the width of the lying arm."""
+        return RIB_Z + self.fit + self.wall
+
+    @property
+    def _inner_radius(self):
+        """The round corner between two arms: 10, or less when the arms are short."""
+        straight = self._half - cadmath.max(self._arm_x, self._arm_z)
+        return cadmath.min(10, straight - END_RADIUS - 0.25)
+
+    # --- The parts -------------------------------------------------------------------
+
+    def _cross_with_guides(self):
+        """The base with the guides on it.
+
+        Two bars make a cross as thick as the base and the guides together. Then the
+        ribs of the panels are cut out, and there only the base is left.
+
+                   Z
+              .----|----.         corner of a bar:       END_RADIUS
+              |    |    |         between the two bars:  _inner_radius
+              | upright |
+              |    |    |
+         .----'    |    '----.
+         |  lying  O---------|--- X
+         '----.         .----'
+              |         |
+              |         |
+              '---------'
+        """
+        upright = self._bar(2 * self._arm_x, self.size)
+        lying = self._bar(self.size, 2 * self._arm_z)
+        cross = upright + lying
+        cross = cross.fillet(
+            self._inner_radius, Edges.between(upright.side, lying.side)
+        )
+
+        ribs = self._ribs()
+        body = cross - ribs
+        # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
+        # Less than half the wall, because a thin wall has no room for 1.5.
+        tip = cadmath.min(1.5, self.wall / 2 - 0.05)
+        for bar in (upright, lying):
+            body = body.fillet(tip, Edges.between(bar.side, ribs.side))
+        return body
+
+    def _bar(self, length, height):
+        """One arm of the cross, with round corners.
+
+        The corners are rounded on the solid and not in the drawing. In a drawing,
+        SolidCraft loses them when you go from Small to Medium.
+        """
+        with Sketch(Plane.XZ.offset(self.base)) as drawing:
+            Rectangle(length, height)
+        bar = drawing.extrude(-self.base - self.guide)
+        return bar.fillet(END_RADIUS, Edges.along())
+
+    def _ribs(self):
+        """What the ribs of the panels need. Beside it, the guides (#) are left.
+
+        One quarter is drawn, and mirrored to the other three.
+
+            Z
+            |
+            2------3        1 mm past the end of the arm, so that it is open there
+            |      |#.
+            |      |##
+            |      |##      4: the round corner of the bay
+            |      |###.
+            |       `4#######.
+            |          `------5
+            |                 |
+            1-----------------6--- X
+        """
+        past = self._half + 1
+        rib_x, rib_z = RIB_X + self.fit, RIB_Z + self.fit
+        with Sketch(Plane.XZ) as drawing:
+            _in_four_quarters(
+                Outline(0, 0)  # 1
+                .line_to(0, past)  # 2
+                .line_to(rib_x, past)  # 3
+                .line_to(rib_x, rib_z, radius=BAY_RADIUS - self.fit)  # 4
+                .line_to(past, rib_z)  # 5
+                .line_to(past, 0)  # 6
+                .close()
+            )
+        return drawing.extrude(-self.guide - 1)
+
+    def _ruler(self):
+        """The lines on the back. To the sides they begin after the screws."""
+        return ruler(
+            self.base,
+            [
+                (RIGHT, self._half, 3),
+                (LEFT, self._half, 3),
+                (UP, self._half, 1),
+                (DOWN, self._half, 1),
+            ],
+        )
+
+    def _measuring_holes(self):
+        """Two rows of holes on each arm."""
+        beside_x, beside_z = middle_of(self._arm_x), middle_of(self._arm_z)
+        rows = [
+            (arm, self._half, z) for arm in (RIGHT, LEFT) for z in (-beside_z, beside_z)
+        ]
+        rows += [
+            (arm, self._half, x) for arm in (UP, DOWN) for x in (-beside_x, beside_x)
+        ]
+        return measuring_holes(self.base, rows)
+
+
+def _in_four_quarters(shape):
+    """Draw the mirror images of a shape in the first quarter of a sketch."""
+    left = shape.mirror(Axis.Y)
+    shape.mirror(Axis.X)
+    left.mirror(Axis.X)
+
+
+model = CenterCoupler()
