@@ -1,0 +1,27 @@
+name: Cleanup
+
+# Removes the branch of a pull request when it is merged, and build/pr-N when it is closed.
+# By hand it looks at all branches, and only shows what it would remove, unless you say delete.
+# The rules are in CBF: https://github.com/brainboxemb/lib.py.cad.cbf/blob/main/tools/docs/cleanup.md
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: Really remove the branches; without this it only shows them
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  clean:
+    name: Clean up
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: brainboxemb/lib.py.cad.cbf/.github/workflows/cleanup.yml@main
+    with:
+      delete: ${{ inputs.delete || false }}
