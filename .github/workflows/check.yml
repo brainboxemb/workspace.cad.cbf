@@ -23,8 +23,6 @@ concurrency:
 env:
   # Empty is what GitHub chooses: the pull request, or main.
   SOURCE: ${{ github.event_name == 'workflow_dispatch' && (inputs.pull_request && format('refs/pull/{0}/head', inputs.pull_request) || 'refs/heads/main') || '' }}
-  # Until the catalog has these tools in main; then this becomes main.
-  CATALOG: claude/project-thread-w7fc78
 
 defaults:
   run:
@@ -40,7 +38,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: brainboxemb/catalog.cad.cbf
-          ref: ${{ env.CATALOG }}
           path: catalog.cad.cbf
       - id: read
         working-directory: catalog.cad.cbf
@@ -65,7 +62,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: brainboxemb/catalog.cad.cbf
-          ref: ${{ env.CATALOG }}
           path: catalog.cad.cbf
       - uses: astral-sh/setup-uv@v10.4.2
       - run: |
@@ -92,7 +88,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: brainboxemb/catalog.cad.cbf
-          ref: ${{ env.CATALOG }}
           path: catalog.cad.cbf
       - uses: astral-sh/setup-uv@v10.4.2
       - uses: actions/download-artifact@v8
@@ -126,7 +121,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: brainboxemb/catalog.cad.cbf
-          ref: ${{ env.CATALOG }}
           path: catalog.cad.cbf
       - uses: actions/download-artifact@v8
         with:
