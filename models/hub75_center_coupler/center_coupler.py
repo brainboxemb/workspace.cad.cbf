@@ -25,13 +25,14 @@ from cbf import (
     Circular,
     Edges,
     Outline,
+    Parameter,
     Plane,
     Rectangle,
     Sketch,
-    Solid,
     cadmath,
     component,
 )
+from cbf.helpers import half
 from coupler_marks import DOWN, LEFT, RIGHT, UP, measuring_holes, middle_of, ruler
 from coupler_mounting import bushing_room, pin, ridge, screw_hole
 from hub75_panel import BAY_RADIUS, PIN_X, PIN_Z, RIB_X, RIB_Z, SCREW_X
@@ -41,16 +42,19 @@ TWICE = Circular(2, axis=Axis.Y)  # here, and half a turn further
 
 
 @component(name="Center coupler", color="#b80d0a")
-class CenterCoupler(Solid):
-    """A cross that joins four panels."""
+class CenterCoupler:
+    """A cross that joins four panels.
 
-    size = 80  # length of each arm, from end to end
-    wall = 4  # thickness of the guides
-    base = 3  # thickness of the cross
-    guide = 6  # how far the guides go into the panels
-    fit = 0.25  # space between the coupler and the panels
-    screw = 3.4  # hole for an M3 screw
-    ridge = 4  # how far the ridge goes between the panels
+    Open this file, and you can change these sizes in the CAD program.
+    """
+
+    size = Parameter(80)  # length of each arm, from end to end
+    wall = Parameter(4)  # thickness of the guides
+    base = Parameter(3)  # thickness of the cross
+    guide = Parameter(6)  # how far the guides go into the panels
+    fit = Parameter(0.25)  # space between the coupler and the panels
+    screw = Parameter(3.4)  # hole for an M3 screw
+    ridge = Parameter(4)  # how far the ridge goes between the panels
     marks = True  # the ruler and the measuring holes on the back
 
     def build(self):
@@ -70,7 +74,7 @@ class CenterCoupler(Solid):
     @property
     def _half(self):
         """From the middle to the end of an arm."""
-        return self.size / 2
+        return half(self.size)
 
     @property
     def _arm_x(self):
@@ -119,7 +123,7 @@ class CenterCoupler(Solid):
         body = cross - ribs
         # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
         # Less than half the wall, because a thin wall has no room for 1.5.
-        tip = cadmath.min(1.5, self.wall / 2 - 0.05)
+        tip = cadmath.min(1.5, half(self.wall) - 0.05)
         for bar in (upright, lying):
             body = body.fillet(tip, Edges.between(bar.side, ribs.side))
         return body

@@ -5,6 +5,7 @@ middle, and has a length from the middle to its end.
 """
 
 from cbf import Circle, Linear, Plane, Rectangle, Sketch, cadmath
+from cbf.helpers import half
 
 # How an arm goes over the drawing: along x and along y.
 RIGHT, LEFT = (1, 0), (-1, 0)
@@ -47,8 +48,8 @@ def _row_of_lines(direction, length, first):
     """Draw line `first` of an arm, and every second line after it."""
     x, y = direction
     step = PITCH / 2
-    last = cadmath.floor((length - END_MARGIN - LINE_WIDTH / 2) / step)
-    count = cadmath.floor((last - first) / 2) + 1
+    last = cadmath.floor((length - END_MARGIN - half(LINE_WIDTH)) / step)
+    count = cadmath.floor(half(last - first)) + 1
 
     line = 4 if first % 2 == 0 else 2.2
     size = (LINE_WIDTH, line) if x else (line, LINE_WIDTH)  # across the arm
@@ -71,7 +72,7 @@ def measuring_holes(base, rows):
     """
     # A thin base gets less deep holes, so that a floor of at least 0.7 is left.
     depth = cadmath.min(2, base - 0.7)
-    step = cadmath.min(0.5, depth / 2)
+    step = cadmath.min(0.5, half(depth))
     wide = _holes(base, rows, HOLE_DIAMETER, depth - step)
     return wide + _holes(base, rows, 2, depth)
 
@@ -81,7 +82,7 @@ def _holes(base, rows, diameter, depth):
     with Sketch(Plane.XZ.offset(base)) as drawing:
         for (x, y), length, beside in rows:
             # The first hole is at 20 mm, because the screws and the pins are before it.
-            room = length - END_MARGIN - HOLE_DIAMETER / 2
+            room = length - END_MARGIN - half(HOLE_DIAMETER)
             count = cadmath.floor(room / PITCH) - 1
             first = (2 * PITCH * x, beside) if x else (beside, 2 * PITCH * y)
             hole = Circle(d=diameter).at(*first)
@@ -91,4 +92,4 @@ def _holes(base, rows, diameter, depth):
 
 def middle_of(half_width):
     """Where a row lies: halfway the middle and the side of an arm, on 2.5 mm."""
-    return cadmath.round(half_width / 2 / 2.5) * 2.5
+    return cadmath.round(half(half_width) / 2.5) * 2.5

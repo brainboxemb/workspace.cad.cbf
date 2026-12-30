@@ -5,6 +5,7 @@ base of the coupler is behind it, at -Y. The coupler puts each one in its place.
 """
 
 from cbf import Anchor, Axis, Cylinder, Outline, Plane, Rectangle, Sketch, cadmath
+from cbf.helpers import half
 from hub75_panel import (
     BUSHING_DIAMETER,
     ROOM,
@@ -34,9 +35,9 @@ def screw_hole(base, screw):
     """
     edge, edge_height = 0.4, 0.2
     back = -base
-    screw_radius = screw / 2
-    tube_radius = SCREW_TUBE_DIAMETER / 2 + ROOM
-    with Sketch(Plane.XY) as half:
+    screw_radius = half(screw)
+    tube_radius = half(SCREW_TUBE_DIAMETER) + ROOM
+    with Sketch(Plane.XY) as section:
         (
             Outline(0, back)  # 1
             .line_to(screw_radius + edge, back)  # 2
@@ -48,7 +49,7 @@ def screw_hole(base, screw):
             .line_to(0, 0)  # 8
             .close()
         )
-    return half.revolve(Axis.Y)
+    return section.revolve(Axis.Y)
 
 
 def pin():
@@ -66,7 +67,7 @@ def pin():
     """
     foot_radius, foot_height = 4.7, 2.4
     pin_radius, pin_height = 1.05, 2
-    with Sketch(Plane.XY) as half:
+    with Sketch(Plane.XY) as section:
         (
             Outline(0, 0)  # 1
             .right(foot_radius)  # 2
@@ -76,7 +77,7 @@ def pin():
             .left(pin_radius)  # 6
             .close()
         )
-    return half.revolve(Axis.Y)
+    return section.revolve(Axis.Y)
 
 
 def bushing_room(depth):
@@ -113,4 +114,4 @@ def ridge(length, height, fit):
 
 def _almost_round(width):
     """The largest radius for the ends of a strip, but at most 1."""
-    return cadmath.min(1, width / 2 - 0.01)
+    return cadmath.min(1, half(width) - 0.01)
