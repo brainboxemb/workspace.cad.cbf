@@ -173,6 +173,7 @@ class CenterCoupler(Solid):
         ribs = self._ribs()
         body = cross - ribs
         # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
+        # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, self.wall / 2 - 0.05)
         for bar in (upright, lying):
             body = body.fillet(tip, Edges.between(bar.side, ribs.side))
@@ -361,8 +362,10 @@ class CenterCoupler(Solid):
                |      |       3 wide, up to 0.5 mm less deep
             ---'      '---    the back
         """
-        depth = cadmath.min(2, self.base - 0.7)  # leave a floor of at least 0.7
-        return self._holes(HOLE_DIAMETER, depth - 0.5) + self._holes(2, depth)
+        # A thin base gets less deep holes, so that a floor of at least 0.7 is left.
+        depth = cadmath.min(2, self.base - 0.7)
+        step = cadmath.min(0.5, depth / 2)
+        return self._holes(HOLE_DIAMETER, depth - step) + self._holes(2, depth)
 
     def _holes(self, diameter, depth):
         """All measuring holes, with one diameter and one depth."""
