@@ -1,0 +1,57 @@
+name: Check
+
+# Only checks that every model builds, with the newest catalog beside it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # CBF and the CAD programs have the versions of the catalog, so nothing is set twice.
+  versions:
+    name: Read the versions of the catalog
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.read.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: brainboxemb/catalog.cad.cbf
+      - id: read
+        run: |
+          version=$(grep -oP 'cad-\$\{\{ matrix\.cad \}\}:\Kv[0-9.]+' .github/workflows/check.yml)
+          echo "image=$version" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: Build in ${{ matrix.cad }}
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cad: [solidcraft, mitcad]
+    container: ghcr.io/brainboxemb/cad-${{ matrix.cad }}:${{ needs.versions.outputs.image }}
+    defaults:
+      run:
+        working-directory: workspace.cad.cbf
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: workspace.cad.cbf
+      - uses: actions/checkout@v7
+        with:
+          repository: brainboxemb/catalog.cad.cbf
+          path: catalog.cad.cbf
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: |
+          uv venv -q --python 3.12
+          uv pip install -q -e ../catalog.cad.cbf
+          .venv/bin/python build.py --cad ${{ matrix.cad }}
