@@ -1,6 +1,8 @@
 """The coupler at the edge of a display, where two HUB75 panels meet.
 
-It is screwed on the back of the panels and keeps them in line.
+It is screwed on the back of the panels and keeps them in line. This is the
+standard one, with a ruler and measuring holes on the back. It has nothing to hold a
+tube of the frame.
 
 How it lies: the panels touch the plane Y = 0, with X to the right and Z up. Z = 0 is
 the outside of the display, so the panels are at -Z. The base is behind them, at -Y.
@@ -19,25 +21,39 @@ What goes into the panels is at +Y.
            '-----------'                   '----'
                                             base
 
-The sizes of the panel, the screw holes, the pins and the ridge are in
-`hub75_coupler_shared/`, because the other couplers need them too.
+The sizes of the panel, the screw holes and pins, and the marks on the back are in
+`hub75_coupler_shared/`. The other couplers need them too.
 """
 
+from math import sqrt
+
 from cbf import (
-    Anchor,
     Axis,
-    Cylinder,
     Edges,
     Linear,
     Outline,
     Parameter,
     Plane,
     Rectangle,
+    Rectangular,
     Sketch,
     cadmath,
     component,
 )
 from cbf.helpers import half, midpoint
+from coupler_marks import (
+    FIRST_HOLE,
+    LONG_LINE,
+    PITCH,
+    SHORT_LINE,
+    holes_along,
+    line_depth,
+    lines_down,
+    lines_to_the_right,
+    measuring_hole,
+    middle_cross,
+    middle_of,
+)
 from coupler_mounting import bushing_room, pin, ridge, screw_hole
 from hub75_panel import (
     BAY_RADIUS,
@@ -75,6 +91,7 @@ class EdgeCoupler:
     fit = Parameter(0.25)  # space between the coupler and the panels
     screw = Parameter(3.4)  # hole for an M3 screw
     ridge = Parameter(4)  # how far the ridge goes between the panels
+    marks = True  # the ruler and the measuring holes on the back
 
     def build(self):
         # Sizes that follow from the others.
@@ -93,7 +110,14 @@ class EdgeCoupler:
         body = body + pin().at(x=-PIN_X, z=BUSHING_Z).pattern(BOTH_PINS)
         # Only down, because above Z = 0 there are no panels. It is `move` and not `at`,
         # because the ridge begins a little inside the base, and must stay there.
-        return body + ridge(reach, self.ridge, self.fit).move(z=-half(reach))
+        body = body + ridge(reach, self.ridge, self.fit).move(z=-half(reach))
+        if self.marks:
+            body = body - self._ruler(reach)
+            sides, down = self._measuring_holes(
+                reach, rib_x + self.wall, rib_bottom - self.wall
+            )
+            body = body - sides - down
+        return body
 
     # --- The parts -------------------------------------------------------------------
 
@@ -131,14 +155,13 @@ class EdgeCoupler:
         t = cross.split(Plane.XY.offset(top + EDGE_LAND)).negative
 
         ribs = self._ribs(reach, rib_x, rib_top, rib_bottom)
-        body = t - ribs
+        guides = t - ribs
         # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
         # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, half(self.wall) - 0.05)
-        body = body.fillet(tip, Edges.between(upright.side, ribs.side))
-        body = body.fillet(tip, Edges.between(lying.side, ribs.side))
-        # After the fillets, because in Small these walls reach the ends of the guides.
-        return body + (self._bushing_walls() - ribs)
+        guides = guides.fillet(tip, Edges.between(upright.side, ribs.side))
+        guides = guides.fillet(tip, Edges.between(lying.side, ribs.side))
+        return guides + self._bushing_walls(rib_x, tip)
 
     def _bar(self, length, height, z, radius):
         """One arm, with round corners and its middle at `z`.
@@ -151,18 +174,51 @@ class EdgeCoupler:
         bar = drawing.extrude(-self.base - self.guide)
         return bar.fillet(radius, Edges.along())
 
-    def _bushing_walls(self):
-        """A wall around both bushings, as thick as the guides.
+    def _bushing_walls(self, rib_x, tip):
+        r"""What the guides need more, for a wall around both bushings.
 
-        They are full cylinders here. `build` cuts the room for the bushings later.
+        `build` cuts the room for the bushings later. The right one is drawn, and
+        mirrored to the left:
+
+                rib_x
+            Z     |    __2      higher than 1 and 2, the guide is wide enough
+            |     | _-'   \
+            |  O  1'       3    O: the bushing, on PIN_X
+            |     |       /
+            |     5   C  /      C: the middle of a small round, from 4 to 5
+            |      \___.4
+
+        In Small this round is the end of the guide. In the other sizes the guide goes
+        on, and the round lies inside it.
         """
-        wall = Cylinder(
-            d=BUSHING_DIAMETER + 2 * (ROOM + self.wall),
-            h=self.base + self.guide,
-            axis=Axis.Y,
-            anchor=Anchor.FRONT,
-        )
-        return wall.at(x=-PIN_X, y=-self.base, z=BUSHING_Z).pattern(BOTH_PINS)
+        radius = half(BUSHING_DIAMETER) + ROOM + self.wall
+        # The small round touches the line at rib_x, and the large round from inside.
+        # So C is `radius - tip` away from O.
+        to_c = radius - tip
+        right = rib_x + tip - PIN_X
+        down = cadmath.sqrt(to_c * to_c - right * right)
+        # From O through C to 4 is one straight line, as long as the radius.
+        longer = radius / to_c
+
+        with Sketch(Plane.XZ.offset(self.base)) as drawing:
+            wall = (
+                Outline(rib_x, BUSHING_Z)  # 1
+                # 30 degrees up from O
+                .line_to(PIN_X + radius * sqrt(3) / 2, BUSHING_Z + half(radius))  # 2
+                .arc_to(
+                    PIN_X + right * longer,
+                    BUSHING_Z - down * longer,
+                    through=(PIN_X + radius, BUSHING_Z),  # 3
+                )  # 4
+                .arc_to(
+                    rib_x,
+                    BUSHING_Z - down,
+                    through=(rib_x + tip, BUSHING_Z - down - tip),
+                )  # 5
+                .close()
+            )
+            wall.mirror(Axis.Y)
+        return drawing.extrude(-self.base - self.guide)
 
     def _ribs(self, reach, rib_x, rib_top, rib_bottom):
         """What the ribs of the panels need. Beside it, the guides (#) are left.
@@ -218,6 +274,51 @@ class EdgeCoupler:
                 .close()
             )
         return drawing.extrude(self.size + 2, centered=True)
+
+    def _ruler(self, reach):
+        """The lines on the back, all in one drawing.
+
+        At every 10 mm the line is long, and halfway it is short. So each arm has two
+        rows. Up there is no arm, and so no line:
+
+             .    |    .    |    .  --+--  .    |    .    |    .
+             |    |    |    |    |    |    |    |    |    |    |
+             '    |    '    |    '   ---   '    |    '    |    '
+                                    -----
+            25   20   15   10    5    0    5   10   15   20   25     X in mm
+        """
+        with Sketch(Plane.XZ.offset(self.base)) as drawing:
+            middle_cross()
+            lines_to_the_right(SHORT_LINE, 5, reach).mirror(Axis.Y)
+            lines_to_the_right(LONG_LINE, 10, reach).mirror(Axis.Y)
+            lines_down(SHORT_LINE, 5, reach)
+            lines_down(LONG_LINE, 10, reach)
+        return drawing.extrude(-line_depth(self.base))
+
+    def _measuring_holes(self, reach, arm_x, bottom):
+        """One row of holes on both sides of the lying arm, and two on the arm down.
+
+                  Z
+        ----------+----------- X
+        2  1      |      1  2     the row to the right is made, and repeated to
+                  |               the left
+               1  |  1
+               2  |  2            a Rectangular of 2 wide
+        """
+        hole = measuring_hole(self.base)
+        count = holes_along(reach)
+        beside = middle_of(arm_x)
+
+        # Equally far from the side of the arm as the holes on the arm down.
+        sides = hole.copy().at(x=FIRST_HOLE, z=bottom + (arm_x - beside))
+        sides = sides.pattern(Linear(count, x=PITCH))
+        # The last hole of the copy is as far to the left as the first one to the right.
+        to_the_left = 2 * FIRST_HOLE + (count - 1) * PITCH
+        sides = sides.pattern(Linear(2, x=-to_the_left))
+
+        down = hole.copy().at(x=-beside, z=-FIRST_HOLE)
+        down = down.pattern(Rectangular(2, count, x=2 * beside, z=-PITCH))
+        return sides, down
 
 
 model = EdgeCoupler()
