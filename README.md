@@ -38,7 +38,7 @@ that you use it. For MitCAD, put `mitcad-cli` on the PATH.
 
 ## Make a model
 
-1. Copy `models/example/example.py` to `models/<name>/<name>.py`, the same place as in the
+1. Copy the folder `models/example/` to `models/<name>/`, and call the file `<name>.py`, as in the
    catalog.
 2. Check that it builds:
 
@@ -49,8 +49,15 @@ that you use it. For MitCAD, put `mitcad-cli` on the PATH.
    ```
 
 **Use a model from the catalog** with its name: `import star_knob`, and then
-`star_knob.StarKnob(bore=12)`. Models here can import each other in the same way. So give a
-model a name that is not in the catalog yet; with two the same, the import gives an error.
+`star_knob.StarKnob(bore=12)`. The file `proj.yml` beside your model says where to find it:
+
+```yaml
+import_paths:
+  - ../../../catalog.cad.cbf/models
+```
+
+A model that uses no other model does not need this file. Give a model a name that is not in the
+catalog yet, so that it is clear which one an import means.
 
 ## Move a finished model to the catalog
 
