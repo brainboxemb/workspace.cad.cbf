@@ -62,7 +62,7 @@ catalog yet, so that it is clear which one an import means.
 ## Move a finished model to the catalog
 
 1. Move the folder `models/<name>/` to `models/` in the catalog. The code and its imports stay
-   the same. Models from here that it imports must go too.
+   the same, but it needs no `proj.yml` there. Models from here that it imports must go too.
 2. Complete the header with `expected`: the volume and size, and how you know them.
    [What the fields mean](https://github.com/brainboxemb/catalog.cad.cbf/blob/main/docs/architecture/model-folder.md).
 3. Follow [the steps of the catalog](https://github.com/brainboxemb/catalog.cad.cbf/blob/main/CONTRIBUTING.md#add-or-change-a-model).
