@@ -71,7 +71,13 @@ class CenterCoupler:
     marks = True  # the ruler and the measuring holes on the back
 
     def build(self):
-        body = self._cross_with_guides()
+        # Sizes that follow from the others.
+        reach = half(self.size)  # from the middle to the end of an arm
+        # Half the width of the upright arm and of the lying arm, with the guides.
+        arm_x = RIB_X + self.fit + self.wall
+        arm_z = RIB_Z + self.fit + self.wall
+
+        body = self._cross_with_guides(reach, arm_x, arm_z)
         # Two of the four guides would touch a bushing.
         room = bushing_room(self.guide + 1).at(x=-PIN_X, z=PIN_Z)
         screw = screw_hole(self.base, self.screw).at(x=SCREW_X)
@@ -79,38 +85,15 @@ class CenterCoupler:
         body = body + pin().at(x=-PIN_X, z=PIN_Z).pattern(TWICE)
         body = body + ridge(self.size, self.ridge, self.fit)
         if self.marks:
-            body = body - self._ruler()
+            body = body - self._ruler(reach)
             # Half a turn further are the arm to the left and the arm down.
-            right, up = self._measuring_holes()
+            right, up = self._measuring_holes(reach, arm_x, arm_z)
             body = body - right.pattern(TWICE) - up.pattern(TWICE)
         return body
 
-    # --- Sizes that follow from the others -------------------------------------------
-
-    @property
-    def _half(self):
-        """From the middle to the end of an arm."""
-        return half(self.size)
-
-    @property
-    def _arm_x(self):
-        """Half the width of the upright arm: up to the outside of its guides."""
-        return RIB_X + self.fit + self.wall
-
-    @property
-    def _arm_z(self):
-        """Half the width of the lying arm."""
-        return RIB_Z + self.fit + self.wall
-
-    @property
-    def _inner_radius(self):
-        """The round corner between two arms: 10, or less when the arms are short."""
-        straight = self._half - cadmath.max(self._arm_x, self._arm_z)
-        return cadmath.min(10, straight - END_RADIUS - 0.25)
-
     # --- The parts -------------------------------------------------------------------
 
-    def _cross_with_guides(self):
+    def _cross_with_guides(self, reach, arm_x, arm_z):
         """The base with the guides on it.
 
         Two bars make a cross as thick as the base and the guides together. Then the
@@ -118,7 +101,7 @@ class CenterCoupler:
 
                    Z
               .----|----.         corner of a bar:       END_RADIUS
-              |    |    |         between the two bars:  _inner_radius
+              |    |    |         between the two bars:  inner_radius
               | upright |
               |    |    |
          .----'    |    '----.
@@ -128,14 +111,15 @@ class CenterCoupler:
               |         |
               '---------'
         """
-        upright = self._bar(2 * self._arm_x, self.size)
-        lying = self._bar(self.size, 2 * self._arm_z)
+        upright = self._bar(2 * arm_x, self.size)
+        lying = self._bar(self.size, 2 * arm_z)
+        # 10, or less when the arms are short.
+        straight = reach - cadmath.max(arm_x, arm_z)
+        inner_radius = cadmath.min(10, straight - END_RADIUS - 0.25)
         cross = upright + lying
-        cross = cross.fillet(
-            self._inner_radius, Edges.between(upright.side, lying.side)
-        )
+        cross = cross.fillet(inner_radius, Edges.between(upright.side, lying.side))
 
-        ribs = self._ribs()
+        ribs = self._ribs(reach)
         body = cross - ribs
         # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
         # Less than half the wall, because a thin wall has no room for 1.5.
@@ -154,7 +138,7 @@ class CenterCoupler:
         bar = drawing.extrude(-self.base - self.guide)
         return bar.fillet(END_RADIUS, Edges.along())
 
-    def _ribs(self):
+    def _ribs(self, reach):
         """What the ribs of the panels need. Beside it, the guides (#) are left.
 
         One quarter is drawn, and mirrored to the other three.
@@ -171,7 +155,7 @@ class CenterCoupler:
             |                 |
             1-----------------6--- X
         """
-        past = self._half + 1
+        past = reach + 1
         rib_x, rib_z = RIB_X + self.fit, RIB_Z + self.fit
         with Sketch(Plane.XZ) as drawing:
             _in_four_quarters(
@@ -185,7 +169,7 @@ class CenterCoupler:
             )
         return drawing.extrude(-self.guide - 1)
 
-    def _ruler(self):
+    def _ruler(self, reach):
         """The lines on the back, all in one drawing.
 
         At every 10 mm the line is long, and halfway it is short. So each arm has two
@@ -200,13 +184,13 @@ class CenterCoupler:
         """
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
             middle_cross()
-            lines_to_the_right(SHORT_LINE, 15, self._half).mirror(Axis.Y)
-            lines_to_the_right(LONG_LINE, 20, self._half).mirror(Axis.Y)
-            lines_up(SHORT_LINE, 5, self._half).mirror(Axis.X)
-            lines_up(LONG_LINE, 10, self._half).mirror(Axis.X)
+            lines_to_the_right(SHORT_LINE, 15, reach).mirror(Axis.Y)
+            lines_to_the_right(LONG_LINE, 20, reach).mirror(Axis.Y)
+            lines_up(SHORT_LINE, 5, reach).mirror(Axis.X)
+            lines_up(LONG_LINE, 10, reach).mirror(Axis.X)
         return drawing.extrude(-line_depth(self.base))
 
-    def _measuring_holes(self):
+    def _measuring_holes(self, reach, arm_x, arm_z):
         """Two rows of holes on the arm to the right, and two on the arm up.
 
            Z
@@ -217,8 +201,8 @@ class CenterCoupler:
                   o  o
         """
         hole = measuring_hole(self.base)
-        count = holes_along(self._half)
-        beside_x, beside_z = middle_of(self._arm_x), middle_of(self._arm_z)
+        count = holes_along(reach)
+        beside_x, beside_z = middle_of(arm_x), middle_of(arm_z)
 
         right = hole.at(x=FIRST_HOLE, z=-beside_z)
         right = right.pattern(Rectangular(count, 2, x=PITCH, z=2 * beside_z))
