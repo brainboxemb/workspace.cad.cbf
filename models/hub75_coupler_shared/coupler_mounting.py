@@ -17,6 +17,10 @@ from hub75_panel import (
     SEAM,
 )
 
+# Around the back of every coupler. It is printed on its back, and the first layers come
+# out a little wider. A chamfer needs no support there, and a fillet does.
+BACK_CHAMFER = 0.5
+
 
 def screw_hole(base, screw):
     """A hole for a screw through the base, with its axis on Y.

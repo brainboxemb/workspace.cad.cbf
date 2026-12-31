@@ -56,7 +56,7 @@ from coupler_marks import (
     middle_cross,
     middle_of,
 )
-from coupler_mounting import bushing_room, bushing_wall, pin, screw_hole
+from coupler_mounting import BACK_CHAMFER, bushing_room, bushing_wall, pin, screw_hole
 from hub75_panel import (
     BAY_RADIUS,
     EDGE_RIB_BOTTOM,
@@ -170,6 +170,7 @@ class CornerCoupler:
         cross = drawing.extrude(-self.base - self.guide)
         # The sharp corners that are left are the four between the two rectangles.
         body = cross.fillet(inner_radius, Edges.along())
+        body = body.chamfer(BACK_CHAMFER, Edges.around(cross.bottom))
 
         ribs = self._ribs(reach, rib_left, rib_right, rib_top, rib_bottom)
         # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
@@ -179,7 +180,9 @@ class CornerCoupler:
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
             bushing_wall(rib_right, BUSHING_Z, self.wall, tip)
         # `build` cuts the room for the bushing later.
-        return body + drawing.extrude(-self.base - self.guide)
+        around = drawing.extrude(-self.base - self.guide)
+        # It sticks out a little below the lying arm, so there it needs a chamfer too.
+        return body + around.chamfer(BACK_CHAMFER, Edges.around(around.bottom))
 
     def _bushing_room(self, rib_left):
         r"""What to cut away for the bushing. It stops at the wall around the panel.

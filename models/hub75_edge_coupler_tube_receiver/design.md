@@ -19,6 +19,9 @@ can run with plain Python. The slide and the click are those of
 
 The program adds up slices of the right half. It begins at the coupler of CBPF, 14353.775, which was
 calculated from its verification. Then come the wider wall, the grooves with the click, and the wall
-in front with the room for the tube. Together that is **15119.208**.
+in front with the room for the tube. Together that is 15119.208.
+
+The chamfer of 0.5 around the back takes off 30.834, from
+[`back_chamfer_calculation.py`](../hub75_coupler_shared/back_chamfer_calculation.py). That leaves **15088.374**.
 
 Small and Large were only compared between SolidCraft and MitCAD.

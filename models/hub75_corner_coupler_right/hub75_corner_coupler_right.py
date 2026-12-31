@@ -15,7 +15,7 @@ source: >-
   `hub75_frame_coupler`, variant Corner right with its rear pattern, in the CBPF catalog
 expected:
   solids: 1
-  volume: 12629.0280
+  volume: 12604.1330
   minimum: [-40, -3, -40]
   maximum: [19.5, 6, 19.5]
   reason: >-
@@ -23,6 +23,7 @@ expected:
     by hand. Here the four ends of the guides are round, as on the edge coupler. That
     takes 45.446. The ruler has no lines on the very end of the arms: that leaves 0.129.
     And the room for the bushing does not cut into the outer wall: that leaves 5.691.
+    The chamfer around the back takes off 24.895, from `back_chamfer_calculation.py`.
 """
 
 from cbf import Configuration, Configurations, Parameter

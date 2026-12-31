@@ -48,6 +48,7 @@ front.
 | The window for the finger | - 205.200 |
 | The finger, with its nub and round foot | + 90.682 |
 | The end of a line of the ruler that lies in a slit | + 0.032 |
-| **Together** | **10891.005** |
+| The chamfer of 0.5 around the back, from [`back_chamfer_calculation.py`](../hub75_coupler_shared/back_chamfer_calculation.py) | - 24.895 |
+| **Together** | **10866.110** |
 
 Small and Large were only compared between SolidCraft and MitCAD.

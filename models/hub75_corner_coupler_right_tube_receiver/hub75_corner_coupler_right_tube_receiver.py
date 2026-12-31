@@ -17,12 +17,13 @@ source: >-
   the CBPF catalog
 expected:
   solids: 1
-  volume: 10891.0054
+  volume: 10866.1104
   minimum: [-40, -3, -40]
   maximum: [19.5, 6, 19.5]
   reason: >-
     Calculated in `tube_receiver_calculation.py`, without a CAD program, for Medium. It
-    begins at the coupler of CBPF. See `design.md`.
+    begins at the coupler of CBPF. See `design.md`. The chamfer around the back takes
+    off 24.895, from `back_chamfer_calculation.py`.
 """
 
 from cbf import Configuration, Configurations, Parameter
