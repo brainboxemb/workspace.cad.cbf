@@ -57,14 +57,12 @@ from coupler_marks import (
 from coupler_mounting import bushing_room, bushing_wall, pin, screw_hole
 from hub75_panel import (
     BAY_RADIUS,
-    BUSHING_DIAMETER,
     EDGE_RIB_BOTTOM,
     EDGE_RIB_TOP,
     EDGE_SCREW_Z,
     PIN_X,
     PIN_Z,
     RIB_X,
-    ROOM,
     SCREW_X,
     SEAM,
 )
@@ -102,7 +100,7 @@ class CornerCoupler:
         body = self._cross_with_guides(reach, rib_left, rib_right, rib_top, rib_bottom)
         body = body - self._lean(reach, rib_left, rib_top)
 
-        body = body - bushing_room(self.guide + 1).at(x=PIN_X, z=BUSHING_Z)
+        body = body - self._bushing_room(rib_left)
         screw = screw_hole(self.base, self.screw)
         body = body - screw.at(x=SCREW_X, z=EDGE_SCREW_Z)
         body = body + pin().at(x=PIN_X, z=BUSHING_Z)
@@ -162,35 +160,25 @@ class CornerCoupler:
         # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, half(self.wall) - 0.05)
         body = (body - ribs).fillet(tip, Edges.between(cross.side, ribs.side))
-        return body + self._bushing_walls(rib_left, rib_right, tip)
-
-    def _bushing_walls(self, rib_left, rib_right, tip):
-        r"""What the guides need more, for a wall around the bushing.
-
-        `build` cuts the room for the bushing later. To the right that is the same as in
-        the edge coupler. To the left only a small piece sticks out of the guide:
-
-                1 rib_left
-              / |
-             2  |    O     O: the bushing, on PIN_X
-              \ |
-                3
-        """
-        radius = half(BUSHING_DIAMETER) + ROOM + self.wall
-        aside = PIN_X - rib_left
-        up = cadmath.sqrt(radius * radius - aside * aside)
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
             bushing_wall(rib_right, BUSHING_Z, self.wall, tip)
-            (
-                Outline(rib_left, BUSHING_Z + up)  # 1
-                .arc_to(
-                    rib_left,
-                    BUSHING_Z - up,
-                    through=(PIN_X - radius, BUSHING_Z),  # 2
-                )  # 3
-                .close()
-            )
-        return drawing.extrude(-self.base - self.guide)
+        # `build` cuts the room for the bushing later.
+        return body + drawing.extrude(-self.base - self.guide)
+
+    def _bushing_room(self, rib_left):
+        r"""What to cut away for the bushing. It stops at the wall around the panel.
+
+        The whole round would go 0.6 mm into that wall, which has to go on straight:
+
+               rib_left
+             ##|  _
+             ##|/   `.
+             ##|  O   |     O: the bushing, on PIN_X
+             ##|\ _ .'
+             ##|
+        """
+        room = bushing_room(self.guide + 1).at(x=PIN_X, z=BUSHING_Z)
+        return room.split(Plane.YZ.offset(rib_left)).positive
 
     def _ribs(self, reach, rib_left, rib_right, rib_top, rib_bottom):
         """What the ribs of the panel need. Beside it, the guides (#) are left.

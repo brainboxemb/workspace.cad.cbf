@@ -19,13 +19,14 @@ not_here_yet:
   - "Tube receiver: a groove on the back, into which a tube clamp slides."
 expected:
   solids: 1
-  volume: 12623.3370
+  volume: 12629.0280
   minimum: [-19.5, -3, -40]
   maximum: [40, 6, 19.5]
   reason: >-
-    For Medium, 12668.6534 from the verification of the CBPF catalog, and two things by
-    hand. Here the four ends of the guides are round, as on the edge coupler. That takes
-    45.446. And the ruler has no lines on the very end of the arms. That leaves 0.129.
+    For Medium, 12668.6534 from the verification of the CBPF catalog, and three things
+    by hand. Here the four ends of the guides are round, as on the edge coupler. That
+    takes 45.446. The ruler has no lines on the very end of the arms: that leaves 0.129.
+    And the room for the bushing does not cut into the outer wall: that leaves 5.691.
 """
 
 from cbf import Configuration, Configurations, Parameter
