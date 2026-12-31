@@ -21,10 +21,12 @@ from edge_coupler import CLAMP_X, EdgeCoupler
 from hub75_tube_clamp import TubeClamp
 from tube_clamp import TUBE, TUBE_Y, TUBE_Z
 
-with Component("Edge coupler on a tube") as model:
+with Component("Edge coupler on a tube") as tube_set:
     EdgeCoupler(tube="receiver")
     TubeClamp().at(x=-CLAMP_X)
     TubeClamp().at(x=CLAMP_X)
     with Component("Tube", color="#8a8f98") as tube:
         Cylinder(d=TUBE, h=140, axis=Axis.X, anchor=Anchor.CENTER)
     tube.at(y=TUBE_Y, z=TUBE_Z)
+
+model = tube_set

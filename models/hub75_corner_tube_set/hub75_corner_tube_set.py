@@ -21,9 +21,11 @@ from corner_coupler import CLAMP_X, CornerCoupler
 from hub75_tube_clamp import TubeClamp
 from tube_clamp import TUBE, TUBE_Y, TUBE_Z
 
-with Component("Corner coupler on a tube") as model:
+with Component("Corner coupler on a tube") as tube_set:
     CornerCoupler(tube="receiver")
     TubeClamp().at(x=CLAMP_X)
     with Component("Tube", color="#8a8f98") as tube:
         Cylinder(d=TUBE, h=100, axis=Axis.X, anchor=Anchor.CENTER)
     tube.at(x=30, y=TUBE_Y, z=TUBE_Z)
+
+model = tube_set

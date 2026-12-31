@@ -48,7 +48,7 @@ def grooved(clearance, dots):
     return groove + dot.pattern(Linear(dots, x=DOT_PITCH))
 
 
-with Component("Slide test") as model:
+with Component("Slide test") as slide_test:
     with Component("Grooves", color="#b80d0a"):
         block = Box(LENGTH, 5 * PITCH + 4, HEIGHT, anchor=Anchor.TOP).at(y=-1)
         block = block - grooved(0.10, dots=1).move(y=-2 * PITCH)
@@ -59,3 +59,5 @@ with Component("Slide test") as model:
     with Component("Rail", color="#d8d8d8") as rail:
         clamp_slide(20, back=4).rotate(x=90)
     rail.at(x=30)
+
+model = slide_test
