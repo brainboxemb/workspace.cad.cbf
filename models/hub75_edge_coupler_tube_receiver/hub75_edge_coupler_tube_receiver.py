@@ -17,13 +17,14 @@ source: >-
   CBPF catalog
 expected:
   solids: 1
-  volume: 14591.5070
+  volume: 15121.6823
   minimum: [-40, -3, -40]
   maximum: [40, 6, 18]
   reason: >-
     By hand, for Medium. The version of before had 14353.7750, which was calculated from
     the verification of the CBPF catalog. The wall is wider, 547.449 more. The new
-    grooves with the fingers take 309.717 more than the old ones.
+    grooves with the fingers take 309.717 more than the old ones. The wall is
+    as high as the guides, without the room for the tube, 530.175 more.
 """
 
 from edge_coupler import EdgeCoupler

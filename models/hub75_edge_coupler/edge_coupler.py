@@ -69,13 +69,13 @@ from hub75_panel import (
 from tube_clamp import (
     EDGE_FRONT,
     FLOOR,
-    WALL_FRONT,
     clamp_room,
     finger_nub,
     finger_room,
     finger_slits,
     receiver_groove,
     tube_rail,
+    tube_room,
 )
 
 END_RADIUS = 6  # the round corners at the end of an arm
@@ -198,21 +198,32 @@ class EdgeCoupler:
 
         Seen from above, with the panels at the top:
 
-               #    #############    #      WALL_FRONT
+               #    #############    #      as high as the guides
                #    #############    #
                # || ############# || #      a rail, or a groove with a click
             #############################
             #############################   the back
                  -CLAMP_X     CLAMP_X
+
+        Seen from the right. The tube lies along X, in a round notch of the wall:
+
+            Z
+            .------.
+            |     .'
+            |    (    O       the tube
+            |     `.
+            |      |          here the guide around the edge begins
+            +------'---- Y
         """
         if self.tube == "rail":
-            body = body + self._wall(top)
+            body = body + self._wall(top) - tube_room(2 * self.size)
             room = clamp_room(self.guide, FLOOR).move(x=-CLAMP_X)
             rail = tube_rail().move(x=-CLAMP_X)
             return body - room.pattern(BOTH_CLAMPS) + rail.pattern(BOTH_CLAMPS)
 
         # The wall is wider, because its edges have to hold the clamp.
         body = body + self._wall(top, inside=3.2, outside=2, foot_radius=2.5)
+        body = body - tube_room(2 * self.size)
         room = clamp_room(self.guide, EDGE_FRONT).move(x=-CLAMP_X)
         groove = receiver_groove().move(x=-CLAMP_X)
         body = body - room.pattern(BOTH_CLAMPS) - groove.pattern(BOTH_CLAMPS)
@@ -250,7 +261,7 @@ class EdgeCoupler:
                 .close()
             )
             right.mirror(Axis.Y)
-        return drawing.extrude(-self.base - WALL_FRONT)
+        return drawing.extrude(-self.base - self.guide)
 
     def _ribs(self, reach, rib_x, rib_top, rib_bottom):
         """What the ribs of the panels need. Beside it, the guides (#) are left.

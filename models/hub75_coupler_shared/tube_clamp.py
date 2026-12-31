@@ -10,7 +10,7 @@ Both seen from above, with the panel at the top. The clamp comes toward you:
 
         Y       tube rail                      tube receiver
         |
-        |     #   _______   #               #             #   WALL_FRONT
+        |     #   _______   #               #             #   the wall
         |     #   \_   _/   #               ###         ###   EDGE_FRONT
         |     #     | |     #               ##/         \##
         |     #_____|_|_____#   FLOOR       #_  _______  _#   RECEIVER_FLOOR
@@ -49,7 +49,6 @@ TUBE_ROOM = 10.5  # what the coupler leaves free for it
 # The clamp slides between two walls. They come as far as the tube allows.
 CLAMP_WIDTH, CLAMP_ROOM = 12, 12.5
 CLAMP_BOTTOM, CLAMP_TOP = 2, 18
-WALL_FRONT = TUBE_Y - half(TUBE_ROOM)
 ROOM_BOTTOM = 1.8
 ROOM_TOP = 20  # past the end of every coupler
 
