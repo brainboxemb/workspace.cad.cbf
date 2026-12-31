@@ -67,11 +67,14 @@ from hub75_panel import (
     SCREW_X,
 )
 from tube_clamp import (
-    WALL_FRONT,
+    EDGE_FRONT,
+    FLOOR,
     clamp_room,
-    receiver_foot,
+    finger,
+    finger_window,
     receiver_groove,
     tube_rail,
+    tube_room,
 )
 
 END_RADIUS = 6  # the round corners at the end of an arm
@@ -86,8 +89,10 @@ WALL_RADIUS = 5
 BOTH_SCREWS = Linear(2, x=2 * SCREW_X)
 BOTH_PINS = Linear(2, x=2 * PIN_X)
 
-CLAMP_X = 20
-BOTH_CLAMPS = Linear(2, x=2 * CLAMP_X)
+
+def clamp_x(size):
+    """How far a clamp is from the middle. On a short arm the clamps are closer."""
+    return cadmath.min(20, half(size) - 14)
 
 
 @component(name="Edge coupler", color="#b80d0a")
@@ -105,7 +110,7 @@ class EdgeCoupler:
     screw = Parameter(3.4)  # hole for an M3 screw
     ridge = Parameter(4)  # how far the ridge goes between the panels
     marks = True  # the ruler and the measuring holes on the back
-    tube = None  # "rail" or "receiver", to hold two tube clamps; only for Medium
+    tube = None  # "rail" (only for Medium) or "receiver", to hold two tube clamps
 
     def build(self):
         # Sizes that follow from the others.
@@ -194,24 +199,48 @@ class EdgeCoupler:
 
         Seen from above, with the panels at the top:
 
-               #    #############    #      WALL_FRONT
+               #    #############    #      as high as the guides
                #    #############    #
-               # || ############# || #      a rail, or a foot with a groove
+               # || ############# || #      a rail, or a groove with a click
             #############################
             #############################   the back
-                 -CLAMP_X     CLAMP_X
-        """
-        body = body + self._wall(top)
-        body = body - clamp_room(self.guide).move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
-        if self.tube == "rail":
-            return body + tube_rail().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
-        body = body + receiver_foot().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
-        return body - receiver_groove().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
+                 -clamp_x     clamp_x
 
-    def _wall(self, top):
+        Seen from the right. The tube lies along X, in a round notch of the wall:
+
+            Z
+            .------.
+            |     .'
+            |    (    O       the tube
+            |     `.
+            |      |          here the guide around the edge begins
+            +------'---- Y
+        """
+        clamps = clamp_x(self.size)
+        both = Linear(2, x=2 * clamps)
+        if self.tube == "rail":
+            body = body + self._wall(top) - tube_room(2 * self.size)
+            room = clamp_room(FLOOR).move(x=-clamps)
+            rail = tube_rail().move(x=-clamps)
+            return body - room.pattern(both) + rail.pattern(both)
+
+        # The wall is wider, because its edges have to hold the clamp.
+        body = body + self._wall(top, inside=3.2, outside=2, foot_radius=2.5)
+        body = body - tube_room(2 * self.size)
+        room = clamp_room(EDGE_FRONT).move(x=-clamps)
+        groove = receiver_groove().move(x=-clamps)
+        body = body - room.pattern(both) - groove.pattern(both)
+        # The click.
+        window = finger_window(self.base).move(x=-clamps)
+        body = body - window.pattern(both)
+        return body + finger(self.base).move(x=-clamps).pattern(both)
+
+    def _wall(self, top, inside=0, outside=0, foot_radius=WALL_RADIUS):
         r"""The wall outside the display, on the guide around the edge.
 
-        The right half is drawn, and mirrored to the left. All corners are round:
+        The right half is drawn, and mirrored to the left. All corners are round. The
+        high part gets wider by `inside` to the middle, and by `outside` to the end. All
+        of it, except the middle, goes along with the clamp.
 
             Z
             |        5-------4           WALL_TOP
@@ -221,20 +250,25 @@ class EdgeCoupler:
             |                    3---2   top of the guide, and the wall begins 1 mm
             0------------------------1   inside it, so that they become one solid
         """
+        clamps = clamp_x(self.size)
+        # On a short arm the foot of the wall stops before the round corner of the arm.
+        end = cadmath.min(clamps + 14, half(self.size) - 2.7)
+        foot = cadmath.min(clamps + 9.4 + outside, end - 1)
+        foot_radius = cadmath.min(foot_radius, 1.09 * (end - foot))
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
             right = (
                 Outline(0, top - 1)  # 0
-                .line_to(34, top - 1)  # 1
-                .line_to(34, top)  # 2
-                .line_to(29.4, top, radius=WALL_RADIUS)  # 3
-                .line_to(27.8, WALL_TOP, radius=WALL_RADIUS)  # 4
-                .line_to(13.7, WALL_TOP, radius=WALL_RADIUS)  # 5
-                .line_to(10.7, WALL_MIDDLE, radius=WALL_RADIUS)  # 6
+                .line_to(end, top - 1)  # 1
+                .line_to(end, top)  # 2
+                .line_to(foot, top, radius=foot_radius)  # 3
+                .line_to(foot - 1.6, WALL_TOP, radius=WALL_RADIUS)  # 4
+                .line_to(clamps - 6.3 - inside, WALL_TOP, radius=WALL_RADIUS)  # 5
+                .line_to(clamps - 9.3 - inside, WALL_MIDDLE, radius=WALL_RADIUS)  # 6
                 .line_to(0, WALL_MIDDLE)  # 7
                 .close()
             )
             right.mirror(Axis.Y)
-        return drawing.extrude(-self.base - WALL_FRONT)
+        return drawing.extrude(-self.base - self.guide)
 
     def _ribs(self, reach, rib_x, rib_top, rib_bottom):
         """What the ribs of the panels need. Beside it, the guides (#) are left.

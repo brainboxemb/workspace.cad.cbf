@@ -69,8 +69,11 @@ from hub75_panel import (
     SEAM,
 )
 from tube_clamp import (
+    EDGE_FRONT,
+    FLOOR,
     clamp_room,
-    receiver_foot,
+    finger,
+    finger_window,
     receiver_groove,
     tube_rail,
     tube_room,
@@ -97,7 +100,7 @@ class CornerCoupler:
     screw = Parameter(3.4)  # hole for an M3 screw
     right = False  # the mirror image, for the other corner
     marks = True  # the ruler and the measuring holes on the back
-    tube = None  # "rail" or "receiver", to hold a tube clamp; only for Medium
+    tube = None  # "rail" (only for Medium) or "receiver", to hold a tube clamp
 
     def build(self):
         # Sizes that follow from the others.
@@ -207,11 +210,14 @@ class CornerCoupler:
             +------'---- Y
         """
         body = body - tube_room(2 * self.size)
-        body = body - clamp_room(self.guide).move(x=CLAMP_X)
         if self.tube == "rail":
+            body = body - clamp_room(FLOOR).move(x=CLAMP_X)
             return body + tube_rail().move(x=CLAMP_X)
-        body = body + receiver_foot().move(x=CLAMP_X)
-        return body - receiver_groove().move(x=CLAMP_X)
+        body = body - clamp_room(EDGE_FRONT).move(x=CLAMP_X)
+        body = body - receiver_groove().move(x=CLAMP_X)
+        # The click.
+        body = body - finger_window(self.base).move(x=CLAMP_X)
+        return body + finger(self.base).move(x=CLAMP_X)
 
     def _ribs(self, reach, rib_left, rib_right, rib_top, rib_bottom):
         """What the ribs of the panel need. Beside it, the guides (#) are left.

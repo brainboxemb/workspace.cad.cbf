@@ -40,7 +40,10 @@ that you use it. For MitCAD, put `mitcad-cli` on the PATH.
 
 1. Copy the folder `models/example/` to `models/<name>/`, and call the file `<name>.py`, as in the
    catalog.
-2. Check that it builds:
+2. Write `design.md` beside it. Keep it short: the choices and why, the calculations, and what was
+   not checked. A calculation that is more than a few lines goes in a Python file beside it, such as
+   [`calculation.py`](models/hub75_tube_clamp/calculation.py) of the tube clamp.
+3. Check that it builds:
 
    ```sh
    .venv/bin/python workspace.py measure                      # all models, in both programs

@@ -6,7 +6,7 @@ There are three kinds of edge coupler:
 
     Standard        with nothing to hold a tube: this model
     Tube rail       with two rails, on which a loose tube clamp slides
-    Tube receiver   with two grooves, into which a tube clamp slides
+    Tube receiver   with two grooves, in which a tube clamp clicks
 
 ---
 title: HUB75 edge coupler, standard
