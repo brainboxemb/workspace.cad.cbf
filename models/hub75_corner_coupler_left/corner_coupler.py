@@ -121,8 +121,8 @@ class CornerCoupler:
     def _cross_with_guides(self, reach, rib_left, rib_right, rib_top, rib_bottom):
         """The base with the guides on it.
 
-        Two bars make a cross as thick as the base and the guides together. Then the
-        ribs of the panel are cut out, and there only the base is left.
+        Two round rectangles make a cross, as thick as the base and the guides together.
+        Then the ribs of the panel are cut out, and there only the base is left.
 
                 left      right
                   .---------.              OUTSIDE
@@ -147,31 +147,22 @@ class CornerCoupler:
         straight = cadmath.min(long_arm, short_arm)
         inner_radius = cadmath.min(10, straight - end_radius - 0.25)
 
-        upright = self._bar((left, right), (-reach, OUTSIDE), end_radius)
-        lying = self._bar((-OUTSIDE, reach), (bottom, top), end_radius)
-        cross = upright + lying
-        cross = cross.fillet(inner_radius, Edges.between(upright.side, lying.side))
+        with Sketch(Plane.XZ.offset(self.base)) as drawing:
+            upright = Rectangle(right - left, OUTSIDE + reach, radius=end_radius)
+            lying = Rectangle(OUTSIDE + reach, top - bottom, radius=end_radius)
+            upright.at(midpoint(left, right), midpoint(-reach, OUTSIDE))
+            lying.at(midpoint(-OUTSIDE, reach), midpoint(bottom, top))
+            upright + lying
+        cross = drawing.extrude(-self.base - self.guide)
+        # The sharp corners that are left are the four between the two rectangles.
+        body = cross.fillet(inner_radius, Edges.along())
 
         ribs = self._ribs(reach, rib_left, rib_right, rib_top, rib_bottom)
-        guides = cross - ribs
-        # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
+        # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
         # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, half(self.wall) - 0.05)
-        guides = guides.fillet(tip, Edges.between(upright.side, ribs.side))
-        guides = guides.fillet(tip, Edges.between(lying.side, ribs.side))
-        return guides + self._bushing_walls(rib_left, rib_right, tip)
-
-    def _bar(self, x, z, radius):
-        """One bar of the cross, from and to these `x` and `z`, with round corners.
-
-        The corners are rounded on the solid and not in the drawing. In a drawing,
-        SolidCraft can lose them when you go from Small to Medium.
-        """
-        (left, right), (bottom, top) = x, z
-        with Sketch(Plane.XZ.offset(self.base)) as drawing:
-            bar = Rectangle(right - left, top - bottom)
-            bar.at(midpoint(left, right), midpoint(bottom, top))
-        return drawing.extrude(-self.base - self.guide).fillet(radius, Edges.along())
+        body = (body - ribs).fillet(tip, Edges.between(cross.side, ribs.side))
+        return body + self._bushing_walls(rib_left, rib_right, tip)
 
     def _bushing_walls(self, rib_left, rib_right, tip):
         r"""What the guides need more, for a wall around the bushing.

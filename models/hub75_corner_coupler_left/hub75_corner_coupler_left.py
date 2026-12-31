@@ -14,10 +14,6 @@ first one:
 title: HUB75 corner coupler left, standard
 source: >-
   `hub75_frame_coupler`, variant Corner left with its rear pattern, in the CBPF catalog
-waits_for_cbf:
-  - >-
-    The corners of the cross are rounded on the solid, not in the drawing. In a drawing,
-    SolidCraft can lose them when you go from Small to Medium.
 not_here_yet:
   - "Tube rail: a rail on the back, on which a loose tube clamp slides."
   - "Tube receiver: a groove on the back, into which a tube clamp slides."
