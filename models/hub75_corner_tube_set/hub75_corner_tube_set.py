@@ -4,7 +4,7 @@ This shows how the parts go together. The clamp is drawn as it is printed, so it
 0.4 mm narrower than the tube. On the tube it bends open.
 
 ---
-title: HUB75 corner coupler on a tube
+title: "SET: HUB75 corner coupler on a tube"
 source: made here, from the models in this workspace
 expected:
   solids: 3

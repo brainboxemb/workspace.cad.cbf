@@ -4,7 +4,7 @@ This shows how the parts go together. The clamps are drawn as they are printed, 
 are 0.4 mm narrower than the tube. On the tube they bend open.
 
 ---
-title: HUB75 edge coupler on a tube
+title: "SET: HUB75 edge coupler on a tube"
 source: made here, from the models in this workspace
 expected:
   solids: 4
