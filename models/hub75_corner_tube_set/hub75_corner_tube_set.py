@@ -1,19 +1,19 @@
 """The left HUB75 corner coupler with its clamp on a piece of tube.
 
-This shows how the parts go together. The clamp is drawn as it is printed, so it is
-0.4 mm narrower than the tube. On the tube it bends open.
+This shows how the parts go together. The clamp is drawn as it sits on the tube, so
+bent open a little. As it is printed, it is narrower than the tube.
 
 ---
 title: "SET: HUB75 corner coupler on a tube"
 source: made here, from the models in this workspace
 expected:
   solids: 3
-  volume: 20037.2972
+  volume: 19740.0655
   minimum: [-20, -3, -40]
-  maximum: [80, 13.60122, 19.5]
+  maximum: [80, 13.5, 19.5]
   reason: >-
-    The coupler and the clamp, each with the volume of its own model, and by hand a
-    tube of 100 long.
+    Calculated: the parts in their own `design.md`, and the tube by hand. See
+    `design.md`.
 """
 
 from cbf import (
@@ -36,7 +36,7 @@ guide = Parameter(6)  # how far the guides go into the panel
 
 with Component("Corner coupler on a tube") as tube_set:
     CornerCoupler(tube="receiver", size=size, wall=wall, base=base, guide=guide)
-    TubeClamp().at(x=CLAMP_X)
+    TubeClamp(on_tube=True).at(x=CLAMP_X)
     with Component("Tube", color="#8a8f98") as tube:
         Cylinder(d=TUBE, h=100, axis=Axis.X, anchor=Anchor.CENTER)
     tube.at(x=30, y=TUBE_Y, z=TUBE_Z)

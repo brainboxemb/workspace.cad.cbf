@@ -17,15 +17,12 @@ source: >-
   CBPF catalog
 expected:
   solids: 1
-  volume: 10891.0050
+  volume: 10891.0054
   minimum: [-19.5, -3, -40]
   maximum: [40, 6, 19.5]
   reason: >-
-    By hand, for Medium. The version of before had 11043.5690, which was calculated from
-    the verification of the CBPF catalog. Its groove is filled again, 823.744 more, and
-    the new groove with the window for the finger takes 1067.021. The finger with its
-    nub is 90.360, its round foot 0.322, and a line of the ruler of which a slit takes
-    the end 0.032.
+    Calculated in `tube_receiver_calculation.py`, without a CAD program, for Medium. It
+    begins at the coupler of CBPF. See `design.md`.
 """
 
 from cbf import Configuration, Configurations, Parameter

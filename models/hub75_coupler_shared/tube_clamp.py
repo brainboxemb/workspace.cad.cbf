@@ -32,9 +32,11 @@ from cbf import (
     Anchor,
     Box,
     Dovetail,
+    Edges,
     Outline,
     Plane,
     Sketch,
+    Solid,
     cadmath,
 )
 from cbf.helpers import half, midpoint
@@ -76,6 +78,7 @@ def tube_rail():
 
 CLEARANCE = 0.2  # the room that the clamp needs to slide, at every wall
 RECEIVER_FLOOR = -1
+PLATE_CHAMFER = 0.2  # of the plate behind the rail, beside the edges that hold it
 EDGE_FRONT = 2.3  # of the edges that hold the clamp
 SLIDE_FRONT = EDGE_FRONT + CLEARANCE  # here the rail stands on the clamp
 
@@ -111,7 +114,7 @@ NUB_BOTTOM, NUB_TOP = 10.5, 13.3
 NUB_FRONT = -0.2  # it goes 0.6 into the clamp, which begins at -0.8
 
 
-def clamp_slide(length, back):
+class ClampSlide(Solid):
     r"""The rail of a clamp, on a plate of `back` thick. It lies along X, rail up.
 
     Seen from the end. The edges of the receiver (e) go between the rail and the plate:
@@ -121,15 +124,26 @@ def clamp_slide(length, back):
         |     '-.     .-'      the rail, with its wide side up
         |    eee \   / eee
         |    eee|     |eee
-        |    .--'     '--.     Z = 0: the plate, as wide as the rail
+        |     .-'     '-.      Z = 0: the plate, as wide as the rail
         |    '-----------'
         +-------------------- Y
 
     Printed on its side, the rail and the plate both lie on the bed. Between them it
     only has to bridge the slot for an edge.
     """
-    plate = Box(length, CLAMP_WIDTH, back, anchor=Anchor.TOP)
-    return plate + RECEIVER_DOVETAIL.rail(length)
+
+    length = CLAMP_TOP - CLAMP_BOTTOM
+    back = 1  # thickness of the plate between the ring and the slide
+
+    def build(self):
+        plate = Box(self.length, CLAMP_WIDTH, self.back, anchor=Anchor.TOP)
+        self.plate_face = plate.bottom  # the side on which the clamp stands
+        plate = plate.chamfer(
+            PLATE_CHAMFER,
+            Edges.between(plate.top, plate.front),
+            Edges.between(plate.top, plate.back),
+        )
+        return plate + RECEIVER_DOVETAIL.rail(self.length)
 
 
 def receiver_groove():

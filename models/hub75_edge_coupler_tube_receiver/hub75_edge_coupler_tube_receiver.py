@@ -17,14 +17,12 @@ source: >-
   CBPF catalog
 expected:
   solids: 1
-  volume: 15119.2061
+  volume: 15119.2080
   minimum: [-40, -3, -40]
   maximum: [40, 6, 18]
   reason: >-
-    By hand, for Medium. The version of before had 14353.7750, which was calculated from
-    the verification of the CBPF catalog. The wall is wider, 547.449 more. The new
-    grooves with the fingers take 312.193 more than the old ones. The wall is
-    as high as the guides, without the room for the tube, 530.175 more.
+    Calculated in `tube_receiver_calculation.py`, without a CAD program, for Medium. It
+    begins at the coupler of CBPF. See `design.md`.
 """
 
 from cbf import Configuration, Configurations, Parameter

@@ -21,17 +21,17 @@ title: HUB75 tube clamp, test piece for the slide
 source: made here, with the slide of `tube_clamp.py`
 expected:
   solids: 2
-  volume: 5484.4510
+  volume: 5483.6510
   minimum: [-6, -43, -6]
   maximum: [40, 41, 6]
   reason: >-
-    By hand: the block of 12 x 84 x 6, minus the outlines of the five grooves over 12
-    and 15 dots of 0.5 deep, 3823.513. The rail with its plate is 1660.938.
+    Calculated in `tube_receiver_calculation.py`, without a CAD program. See
+    `design.md`.
 """
 
 from cbf import Anchor, Box, Component, Cylinder, Linear
 from cbf.helpers import half
-from tube_clamp import CLEARANCE, clamp_slide, receiver_dovetail
+from tube_clamp import CLEARANCE, ClampSlide, receiver_dovetail
 
 LENGTH = 12
 PITCH = 16  # from groove to groove
@@ -57,7 +57,7 @@ with Component("Slide test") as slide_test:
         block = block - grooved(0.25, dots=4).move(y=PITCH)
         block - grooved(0.30, dots=5).move(y=2 * PITCH)
     with Component("Rail", color="#d8d8d8") as rail:
-        clamp_slide(20, back=4).rotate(x=90)
+        ClampSlide(length=20, back=4).rotate(x=90)
     rail.at(x=30)
 
 model = slide_test

@@ -10,29 +10,29 @@ Print it on its side, without support. The ring and the slide are equally wide, 
 lie flat on the bed. Then the layers go around the ring, and it does not split when it
 bends open.
 
+Why it is made this way, and the calculations, are in `design.md`.
+
 ---
 title: HUB75 tube clamp for the tube receiver
 source: "`hub75_tube_clamp`, variant Male, in the CBPF catalog, with a stronger slide"
 expected:
   solids: 1
-  volume: 1292.3106
+  volume: 1013.4721
   minimum: [-6, -0.8, 2]
-  maximum: [6, 13.60122, 18]
+  maximum: [6, 11.47434, 18]
   reason: >-
-    By hand: three quarters of a ring with two round ends, 693.664, without what is
-    behind the plate, 41.468. The plate is 192.000, of which 95.228 lies in the ring.
-    The rail with its round corners is 560.750. The notch takes 17.408.
+    Calculated in `calculation.py`, without a CAD program. See `design.md`.
 """
-
-from math import sqrt
 
 from cbf import (
     Anchor,
     Box,
+    Edges,
     Outline,
     Parameter,
     Plane,
     Sketch,
+    cadmath,
     component,
 )
 from cbf.helpers import half, midpoint
@@ -49,11 +49,9 @@ from tube_clamp import (
     TUBE,
     TUBE_Y,
     TUBE_Z,
-    clamp_slide,
+    ClampSlide,
 )
 
-RING_WALL = 2
-BACK = 1  # thickness of the plate between the ring and the slide
 NOTCH_ROOM = 0.2  # around the nub of the finger
 
 
@@ -62,23 +60,42 @@ class TubeClamp:
     """A ring that is open at the front, with the rail of the slide behind it.
 
     It is drawn where it sits in a coupler, with the middle of its slide on X = 0.
+
+    `grip` and `mouth` decide how it feels. With more grip it holds the tube tighter.
+    With a wider mouth it snaps on more easily, and comes off more easily too. How far
+    the plastic stretches then is in `design.md`.
     """
 
-    grip = Parameter(0.4)  # how much smaller the ring is than the tube
+    grip = Parameter(0.4)  # how much narrower than the tube the ring is printed
+    mouth = Parameter(8.5)  # the opening through which the tube goes in, as printed
+    wall = Parameter(1.2)  # thickness of the ring
+    chamfer = Parameter(0.3)  # at both ends of the ring, for the bed and the tube
+    root = Parameter(0.5)  # the round corner between an arm and the plate
+    on_tube = False  # drawn as it sits around the tube, for an assembly
 
     def build(self):
-        ring = self._ring()
-        # The edges of the coupler come behind the ring, so there it stops.
-        ring = ring.split(Plane.XZ.offset(-SLIDE_FRONT)).negative
         # The slide is behind the ring, with the wide side of its rail to the coupler.
-        slide = clamp_slide(CLAMP_TOP - CLAMP_BOTTOM, BACK).rotate(x=90, y=90)
+        slide = ClampSlide().rotate(x=90, y=90)
         slide = slide.at(y=SLIDE_FRONT, z=midpoint(CLAMP_BOTTOM, CLAMP_TOP))
-        return ring + slide - self._notch()
+        # The edges of the coupler come behind the ring, so it stops in the plate.
+        middle_of_plate = SLIDE_FRONT + half(slide.back)
+        ring = self._ring().split(Plane.XZ.offset(-middle_of_plate)).negative
+        body = ring + slide - self._notch()
+        # Round where the arms stand on the plate, because there they bend the most.
+        body = body.fillet(self.root, Edges.between(slide.plate_face, ring.side))
+        # Around both ends, and on along the plate. One end lies on the bed. A chamfer
+        # needs no support there, and a fillet does.
+        return body.chamfer(
+            self.chamfer,
+            Edges.between(ring.top, ring.side),
+            Edges.between(ring.bottom, ring.side),
+            tangent_chain=True,
+        )
 
     # --- The parts -------------------------------------------------------------------
 
     def _ring(self):
-        r"""Three quarters of a ring around the tube, with round ends.
+        r"""A ring around the tube that is open at the front, with round ends.
 
         Seen from the right, with the coupler on the left:
 
@@ -86,38 +103,52 @@ class TubeClamp:
             |     .--2.
             |   /   ,--.1        1: the outside of the ring
             |  |   (    3        2, 3: the round end
-            |   \   `--.
+            |   \   `--.             between the two ends is the mouth
             |     '--'           the lower half is the mirror image
             +------------- Y
         """
         inner = half(TUBE - self.grip)
-        outer = inner + RING_WALL
-        middle = midpoint(inner, outer)
-        slope = sqrt(0.5)  # the opening goes 45 degrees up and down
+        middle = inner + half(self.wall)  # to the middle of the wall
+        # The middle of a round end, seen from the middle of the tube.
+        end_z = half(self.mouth + self.wall)
+        end_y = cadmath.sqrt(middle**2 - end_z**2)
+        # The direction to it, 1 long.
+        to_y, to_z = end_y / middle, end_z / middle
+        if self.on_tube:
+            # The ring bends open, and does not get longer. So on a wider circle an end
+            # is at a smaller angle from the back.
+            angle = 2 * cadmath.atan((middle + end_y) / end_z)
+            inner = half(TUBE)
+            angle = angle * middle / (inner + half(self.wall))
+            middle = inner + half(self.wall)
+            to_y, to_z = -cadmath.cos(angle), cadmath.sin(angle)
+        outer = inner + self.wall
         # The outermost point of a round end.
-        along, across = slope * (middle + 1), slope * (middle - 1)
+        tip_y = middle * to_y + half(self.wall) * to_z
+        tip_z = middle * to_z - half(self.wall) * to_y
+
         with Sketch(Plane.YZ.offset(-half(CLAMP_WIDTH))) as side:
             (
-                Outline(TUBE_Y + slope * outer, TUBE_Z + slope * outer)
+                Outline(TUBE_Y + to_y * outer, TUBE_Z + to_z * outer)
                 .arc_to(
-                    TUBE_Y + slope * outer,
-                    TUBE_Z - slope * outer,
+                    TUBE_Y + to_y * outer,
+                    TUBE_Z - to_z * outer,
                     through=(TUBE_Y - outer, TUBE_Z),
                 )
                 .arc_to(
-                    TUBE_Y + slope * inner,
-                    TUBE_Z - slope * inner,
-                    through=(TUBE_Y + along, TUBE_Z - across),
+                    TUBE_Y + to_y * inner,
+                    TUBE_Z - to_z * inner,
+                    through=(TUBE_Y + tip_y, TUBE_Z - tip_z),
                 )
                 .arc_to(
-                    TUBE_Y + slope * inner,
-                    TUBE_Z + slope * inner,
+                    TUBE_Y + to_y * inner,
+                    TUBE_Z + to_z * inner,
                     through=(TUBE_Y - inner, TUBE_Z),
                 )
                 .arc_to(
-                    TUBE_Y + slope * outer,
-                    TUBE_Z + slope * outer,
-                    through=(TUBE_Y + along, TUBE_Z + across),
+                    TUBE_Y + to_y * outer,
+                    TUBE_Z + to_z * outer,
+                    through=(TUBE_Y + tip_y, TUBE_Z + tip_z),
                 )
                 .close()
             )
