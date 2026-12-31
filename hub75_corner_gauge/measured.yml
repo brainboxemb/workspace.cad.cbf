@@ -1,0 +1,10 @@
+solidcraft:
+  solids: 1
+  volume: 1672.439
+  minimum: [-3.0, -1.6, -30.0]
+  maximum: [22.0, 4.4, 3.0]
+mitcad:
+  solids: 1
+  volume: 1672.439
+  minimum: [-3.0, -1.6, -30.0]
+  maximum: [22.0, 4.4, 3.0]

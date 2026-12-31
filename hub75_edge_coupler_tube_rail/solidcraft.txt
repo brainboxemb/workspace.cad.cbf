@@ -1,0 +1,706 @@
+# > builds something    ? only asks something    < is the answer
+
+> file.new {}
+< {"name": "Untitled"}
+
+> component.create {"name": "Edge coupler (tube=rail)", "parent": 0, "grounded": false}
+< {"component": 1, "grounded": false, "name": "Edge coupler (tube=rail)", "occurrence": 2, "parent": 0}
+
+> sketch.create {"plane": {"origin": [0.0, 6.0, 0.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch1", "projected": null, "sketch": 3, "sketching_view": 1}
+
+> sketch.rectangle.rounded {"p0": [-16.876562, -40.0], "p1": [16.876562, 40.0], "radius": 6.0}
+< {"arcs": ["a1", "a2", "a3", "a4"], "centre": "p13", "constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17"], "created": {"constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17"], "curves": ["l1", "l2", "l3", "l4", "a1", "a2", "a3", "a4", "l5"], "dimensions": ["k7"], "points": ["p5", "p6", "a1.center", "p7", "p8", "a2.center", "p9", "p10", "a3.center", "p11", "p12", "a4.center", "p13"]}, "curves": ["l1", "l2", "l3", "l4", "a1", "a2", "a3", "a4"], "diagonal": "l5",... (722 characters, code dcfa6c99)
+
+> sketch.rectangle.rounded {"p0": [-40.0, -15.135258], "p1": [40.0, 2.855], "radius": 6.0}
+< {"arcs": ["a5", "a6", "a7", "a8"], "centre": "p26", "constraints": ["k18", "k19", "k20", "k21", "k22", "k23", "k24", "k25", "k26", "k27", "k28", "k29", "k30", "k31", "k32", "k33", "k34"], "created": {"constraints": ["k18", "k19", "k20", "k21", "k22", "k23", "k25", "k26", "k27", "k28", "k29", "k30", "k31", "k32", "k33", "k34"], "curves": ["l6", "l7", "l8", "l9", "a5", "a6", "a7", "a8", "l10"], "dimensions": ["k24"], "points": ["p18", "p19", "a5.center", "p20", "p21", "a6.center", "p22", "p23", "a7.center", "p24", "p25", "a8.center", "p26"]}, "curves": ["l6", "l7", "l8", "l9", "a5", "a6", "a7", ... (747 characters, code 3c495d8b)
+
+> sketch.finish {}
+< {"profiles": 5, "sketch": 3}
+
+> solid.extrude {"distance": 9.0, "profiles": "all", "operation": "new", "body_name": "Body1", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body1"], "feature": 4, "name": "Extrude1", "removed_bodies": []}
+
+    ? body_topology {"body": "Body1"}
+    < {"body": "Body1", "edges": [{"end": [-10.876562, -3.0, -40.0], "index": 0, "length": 9.424778, "mid": [-15.119203, -3.0, -38.242641], "name": "F4:side:a1|F4:top", "start": [-16.876562, -3.0, -34.0]}, {"end": [10.876562, -3.0, -40.0], "index": 1, "length": 21.753125, "mid": [0.0, -3.0, -40.0], "name": "F4:side:l1|F4:top", "start": [-10.876563, -3.0, -40.0]}, {"end": [16.876562, -3.0, -34.0], "index": 2, "length": 9.424778, "mid": [15.119203, -3.0, -38.242641], "name": "F4:side:a2|F4:top", "start": [10.876562, -3.0, -40.0]}, {"end": [16.876562, -3.0, -15.135258], "index": 3, "length": 18.864742,... (16111 characters, code cd4acb67)
+
+    ? select.sharp_edges {"body": "Body1", "angle_deg": 1}
+    < {"selected": 44}
+
+    ? selection.get {"detail": false}
+    < {"count": 44, "items": [{"body": "Body1", "index": 0, "kind": "edge", "point": [-15.119203, -3.0, -38.242641], "type": "edge"}, {"body": "Body1", "index": 1, "kind": "edge", "point": [0.0, -3.0, -40.0], "type": "edge"}, {"body": "Body1", "index": 2, "kind": "edge", "point": [15.119203, -3.0, -38.242641], "type": "edge"}, {"body": "Body1", "index": 3, "kind": "edge", "point": [16.876562, -3.0, -24.567629], "type": "edge"}, {"body": "Body1", "index": 4, "kind": "edge", "point": [25.438281, -3.0, -15.135258], "type": "edge"}, {"body": "Body1", "index": 5, "kind": "edge", "point": [38.242641, -3.0... (4462 characters, code 08770ef4)
+
+    ? select.clear {}
+    < {"selected": 0}
+
+> solid.fillet {"body": "Body1", "edges": [{"body": "Body1", "index": 20}, {"body": "Body1", "index": 30}, {"body": "Body1", "index": 40}, {"body": "Body1", "index": 50}], "radius": 10.0, "tangent_chain": false}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 5, "name": "Fillet1", "picks": [{"body": "Body1", "distance": 0.0, "edge": "F4:side:l4#[F4:side:a1,F4:side:l6]|F4:side:l6#[F4:side:a5,F4:side:l4]", "index": 20, "pick": [-16.876562, 1.5, -15.135258]}, {"body": "Body1", "distance": 0.0, "edge": "F4:side:l2#[F4:side:a2,F4:side:l6]|F4:side:l6#[F4:side:a6,F4:side:l2]", "index": 30, "pick": [16.876562, 1.5, -15.135258]}, {"body": "Body1", "distance": 0.0, "edge": "F4:side:l2#[F4:side:a3,F4:side:l8]|F4:side:l8#[F4:side:a7,F4:side:l2]", "index": 40, "pick": [16.876562, 1.5, 2.855]}, {"bod... (781 characters, code 52a4e9f8)
+
+> solid.split_body {"body": "Body1", "plane": {"origin": [0.0, 0.0, 3.855], "normal": [0.0, 0.0, 1.0]}}
+< {"changed_bodies": ["Body1"], "created_bodies": ["Body1 (1)"], "feature": 6, "name": "Split1", "removed_bodies": []}
+
+    ? measure {}
+    < {"bodies": [{"area_mm2": 6643.656556, "bbox": {"max": [40.0, 6.0, 3.855], "min": [-40.0, -3.0, -40.0]}, "center_of_mass": [0.0, 1.5, -13.677471], "closed": true, "density_g_cm3": 1.29, "edges": 60, "face_types": {"cylinder": 10, "plane": 12}, "faces": 22, "kernel": {"edges": 60, "faces": 22, "shells": 1, "vertices": 40}, "mass_g": 26.969221, "material": "Default", "measured_by": "smlib", "name": "Body1", "notes": [], "vertices": 40, "volume_mm3": 20906.37253}, {"area_mm2": 3819.607243, "bbox": {"max": [22.517664, 6.0, 40.0], "min": [-22.517664, -3.0, 3.855]}, "center_of_mass": [0.0, 1.5, 21.34... (1163 characters, code 6974802e)
+
+> solid.remove {"bodies": ["Body1 (1)"]}
+< {"changed_bodies": [], "created_bodies": [], "feature": 7, "name": "Remove1", "removed_bodies": ["Body1 (1)"]}
+
+    ? body_topology {"body": "Body1"}
+    < {"body": "Body1", "edges": [{"end": [22.517664, -3.0, 3.855], "index": 0, "length": 9.0, "mid": [22.517664, 1.5, 3.855], "name": "F5:blend(F4:side:l2#[F4:side:a3,F4:side:l8]|F4:side:l8#[F4:side:a7,F4:side:l2])|F6:section", "start": [22.517664, 6.0, 3.855]}, {"end": [26.876562, -3.0, 2.855], "index": 1, "length": 4.510268, "mid": [24.640495, -3.0, 3.108206], "name": "F4:top|F5:blend(F4:side:l2#[F4:side:a3,F4:side:l8]|F4:side:l8#[F4:side:a7,F4:side:l2])", "start": [22.517664, -3.0, 3.855]}, {"end": [26.876562, -3.0, 2.855], "index": 2, "length": 9.0, "mid": [26.876562, 1.5, 2.855], "name": "F4:s... (17585 characters, code 269e1c64)
+
+    ? select.sharp_edges {"body": "Body1", "angle_deg": 1}
+    < {"selected": 42}
+
+    ? selection.get {"detail": false}
+    < {"count": 42, "items": [{"body": "Body1", "index": 0, "kind": "edge", "point": [22.517664, 1.5, 3.855], "type": "edge"}, {"body": "Body1", "index": 1, "kind": "edge", "point": [24.712415, -3.0, 3.091985], "type": "edge"}, {"body": "Body1", "index": 3, "kind": "edge", "point": [24.712415, 6.0, 3.091985], "type": "edge"}, {"body": "Body1", "index": 5, "kind": "edge", "point": [19.805495, -3.0, -18.06419], "type": "edge"}, {"body": "Body1", "index": 7, "kind": "edge", "point": [19.805495, 6.0, -18.06419], "type": "edge"}, {"body": "Body1", "index": 8, "kind": "edge", "point": [0.0, -3.0, 3.855], ... (4264 characters, code 18eb3fbb)
+
+    ? select.clear {}
+    < {"selected": 0}
+
+> solid.chamfer {"body": "Body1", "edges": [{"body": "Body1", "index": 1}, {"body": "Body1", "index": 5}, {"body": "Body1", "index": 8}, {"body": "Body1", "index": 9}, {"body": "Body1", "index": 10}, {"body": "Body1", "index": 11}, {"body": "Body1", "index": 12}, {"body": "Body1", "index": 13}, {"body": "Body1", "index": 14}, {"body": "Body1", "index": 15}, {"body": "Body1", "index": 16}, {"body": "Body1", "index": 17}, {"body": "Body1", "index": 18}, {"body": "Body1", "index": 19}, {"body": "Body1", "index": 20}, {"body": "Body1", "index": 21}, {"body": "Body1", "index": 22}, {"body": "Body1", "index": 23}, {"body": "Body1", "index": 24}, {"body": "Body1", "index": 25}], "distance": 0.5, "tangent_chain": false}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 8, "name": "Chamfer1", "picks": [{"body": "Body1", "distance": 0.0, "edge": "F4:top|F5:blend(F4:side:l2#[F4:side:a3,F4:side:l8]|F4:side:l8#[F4:side:a7,F4:side:l2])", "index": 1, "pick": [24.640495, -3.0, 3.108206]}, {"body": "Body1", "distance": 0.0, "edge": "F4:top|F5:blend(F4:side:l2#[F4:side:a2,F4:side:l6]|F4:side:l6#[F4:side:a6,F4:side:l2])", "index": 5, "pick": [19.805495, -3.0, -18.06419]}, {"body": "Body1", "distance": 0.0, "edge": "F4:top|F6:section", "index": 8, "pick": [0.0, -3.0, 3.855]}, {"body": "Body1", "distance": 0.... (2829 characters, code b264168c)
+
+> sketch.create {"plane": {"origin": [0.0, 7.0, 0.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch2", "projected": null, "sketch": 9, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, -1.145], [55.0, -1.145]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[55.0, -1.145], [55.0, -11.135258]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[55.0, -11.135258], [12.876563, -11.135258]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[12.876563, -11.135258], [12.876563, -55.0]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[12.876563, -55.0], [0.0, -55.0]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[0.0, -55.0], [0.0, -1.145]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": []}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.fillet {"a": "outline1_3", "b": "outline1_4", "radius": 4.740625}
+< {"constraints": ["k1", "k2", "k3"], "created": {"constraints": ["k1", "k2"], "curves": ["a1"], "dimensions": ["k3"], "point_count": 3}, "moved_to_virtual_corner": [], "param": "d6", "sketch": {"dof": 12, "solved": true}, "virtual_corners": []}
+
+> sketch.mirror {"line": "y", "entities": ["outline1_1", "outline1_2", "outline1_3", "outline1_4", "outline1_5", "outline1_6", "a1"]}
+< {"created": {"constraints": ["k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11"], "curves": ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "a2"], "dimensions": [], "points": ["p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"]}, "curves": ["l2", "l3", "l4", "l5", "l6", "l7", "a2"], "sketch": {"dof": 10, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"a": 2, "b": 6, "id": "k1", "name": "Tangent", "type": "tangent"}, {"a": 3, "b": 6, "id": "k2", "name": "Tangent", "type": "tangent"}, {"c": 6, "expression": "4.740625", "id": "k3", "name": "RadialDimension", "param": "d6", "type": "radius", "value": 4.740625}, {"c": 7, "id": "k4", "name": "Coincident", "p": 1, "type": "point_on_curve"}, {"id": "k5", "l": 7, "name": "Symmetry", "p": 2, "q": 11, "type": "symmetric"}, {"id": "k6", "l": 7, "name": "Symmetry", "p": 3, "q": 12, "type": "symmetric"}, {"id": "k7", "l": 7, "name": "Symmetry", "p": 6, "q": 13, "type": "symmetric"}, {"... (8737 characters, code 00989731)
+
+> sketch.finish {}
+< {"profiles": 2, "sketch": 9}
+
+> solid.extrude {"distance": 7.0, "profiles": "all", "operation": "new", "body_name": "Body2", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body2"], "feature": 10, "name": "Extrude2", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [-5.0, 0.0, -50.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch3", "projected": null, "sketch": 11, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, -3.0], [2.25, -3.0]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[2.25, -3.0], [2.25, -2.8]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[2.25, -2.8], [1.85, -2.8]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[1.85, -2.8], [1.85, 1.0]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[1.85, 1.0], [0.0, 1.0]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[0.0, 1.0], [0.0, -3.0]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": []}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 11}
+
+> solid.revolve {"axis": "y", "profiles": "all", "operation": "new", "body_name": "Body3", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body3"], "feature": 12, "name": "Revolve1", "removed_bodies": []}
+
+    ? body_topology {"body": "Body2"}
+    < {"body": "Body2", "edges": [{"end": [55.0, 0.0, -1.145], "index": 0, "length": 9.990258, "mid": [55.0, 0.0, -6.140129], "name": "F10:side:outline1_2|F10:top", "start": [55.0, 0.0, -11.135258]}, {"end": [-55.0, 0.0, -1.145], "index": 1, "length": 110.0, "mid": [0.0, 0.0, -1.145], "name": "F10:side:outline1_1|F10:top", "start": [55.0, 0.0, -1.145]}, {"end": [-55.0, 0.0, -11.135258], "index": 2, "length": 9.990258, "mid": [-55.0, 0.0, -6.140129], "name": "F10:side:l3|F10:top", "start": [-55.0, 0.0, -1.145]}, {"end": [-17.617188, 0.0, -11.135258], "index": 3, "length": 37.382812, "mid": [-36.30859... (7990 characters, code 4bc93516)
+
+    ? inspect.classify_points {"body": "Body2", "points": [[0.0, 0.0, -45.565395], [51.812384, 3.5, -11.135258], [55.0, 4.604159, -8.739417], [51.611251, 3.611251, -1.145], [-55.0, 2.395841, -8.739417], [-51.812384, 3.5, -11.135258], [-13.895612, 0.42145, -12.93932], [0.0, 7.0, -45.565395], [-12.876563, 3.5, -51.799129], [-9.843757, 3.967195, -55.0], [12.876563, 3.5, -51.799129], [13.895612, 3.07855, -12.93932]]}
+    < {"body": "Body2", "results": [{"class": "on", "face": "F10:top", "normal": [0.0, -1.0, 0.0]}, {"class": "on", "face": "F10:side:outline1_3", "normal": [0.0, 0.0, -1.0]}, {"class": "on", "face": "F10:side:outline1_2", "normal": [1.0, 0.0, 0.0]}, {"class": "on", "face": "F10:side:outline1_1", "normal": [0.0, 0.0, 1.0]}, {"class": "on", "face": "F10:side:l3", "normal": [-1.0, 0.0, 0.0]}, {"class": "on", "face": "F10:side:l4", "normal": [0.0, 0.0, -1.0]}, {"class": "on", "face": "F10:side:a2", "normal": [-0.785039, 0.0, -0.619446]}, {"class": "on", "face": "F10:start", "normal": [0.0, 1.0, 0.0]}, ... (897 characters, code f8bb03a2)
+
+    ? body_topology {"body": "Body3"}
+    < {"body": "Body3", "edges": [{"end": [-3.15, -2.8, -50.0], "index": 0, "length": 3.8, "mid": [-3.15, -0.9, -50.0], "name": "F12:side:outline1_4", "start": [-3.15, 1.0, -50.0]}, {"end": [-3.15, 1.0, -50.0], "index": 1, "length": 11.623893, "mid": [-6.85, 1.0, -50.0], "name": "F12:side:outline1_4|F12:side:outline1_5", "start": [-3.15, 1.0, -50.0]}, {"end": [-3.15, -2.8, -50.0], "index": 2, "length": 11.623893, "mid": [-6.85, -2.8, -50.0], "name": "F12:side:outline1_3|F12:side:outline1_4", "start": [-3.15, -2.8, -50.0]}, {"end": [-2.75, -2.8, -50.0], "index": 3, "length": 14.137167, "mid": [-7.25,... (2246 characters, code 6c541748)
+
+    ? inspect.classify_points {"body": "Body3", "points": [[-6.22821, -0.185141, -48.616526], [-6.427816, -2.8, -51.622749], [-6.545883, -2.862929, -51.634853], [-4.492767, -3.0, -49.538519], [-5.318959, 1.0, -50.664254]]}
+    < {"body": "Body3", "results": [{"class": "on", "face": "F12:side:outline1_4", "normal": [-0.663897, 0.0, 0.747824]}, {"class": "on", "face": "F12:side:outline1_3", "normal": [0.0, 1.0, 0.0]}, {"class": "on", "face": "F12:side:outline1_2", "normal": [-0.687059, 0.0, -0.726601]}, {"class": "on", "face": "F12:side:outline1_1", "normal": [0.0, -1.0, 0.0]}, {"class": "on", "face": "F12:side:outline1_5", "normal": [0.0, 1.0, 0.0]}]}
+
+> solid.combine {"operation": "join", "target": "Body2", "tools": ["Body3"], "keep_tools": false, "touching": "one_body"}
+< {"changed_bodies": ["Body2"], "created_bodies": [], "feature": 13, "name": "Combine1", "removed_bodies": ["Body3"]}
+
+    ? inspect.classify_points {"body": "Body2", "points": [[0.0, 0.0, -45.565395], [51.812384, 3.5, -11.135258], [55.0, 4.604159, -8.739417], [51.611251, 3.611251, -1.145], [-55.0, 2.395841, -8.739417], [-51.812384, 3.5, -11.135258], [-13.895612, 0.42145, -12.93932], [0.0, 7.0, -45.565395], [-12.876563, 3.5, -51.799129], [-9.843757, 3.967195, -55.0], [12.876563, 3.5, -51.799129], [13.895612, 3.07855, -12.93932], [-6.22821, -0.185141, -48.616526], [-6.427816, -2.8, -51.622749], [-6.545883, -2.862929, -51.634853], [-4.492767, -3.0, -49.538519], [-5.318959, 1.0, -50.664254]]}
+    < {"body": "Body2", "results": [{"class": "on", "face": "F10:top", "normal": [0.0, -1.0, 0.0]}, {"class": "on", "face": "F10:side:outline1_3", "normal": [0.0, 0.0, -1.0]}, {"class": "on", "face": "F10:side:outline1_2", "normal": [1.0, 0.0, 0.0]}, {"class": "on", "face": "F10:side:outline1_1", "normal": [0.0, 0.0, 1.0]}, {"class": "on", "face": "F10:side:l3", "normal": [-1.0, 0.0, 0.0]}, {"class": "on", "face": "F10:side:l4", "normal": [0.0, 0.0, -1.0]}, {"class": "on", "face": "F10:side:a2", "normal": [-0.785039, 0.0, -0.619446]}, {"class": "on", "face": "F10:start", "normal": [0.0, 1.0, 0.0]}, ... (1242 characters, code 7a393995)
+
+    ? body_topology {"body": "Body2"}
+    < {"body": "Body2", "edges": [{"end": [-2.75, -2.8, -50.0], "index": 0, "length": 14.137167, "mid": [-7.25, -2.8, -50.0], "name": "F12:side:outline1_2|F12:side:outline1_3", "start": [-2.75, -2.8, -50.0]}, {"end": [-3.15, -2.8, -50.0], "index": 1, "length": 11.623893, "mid": [-6.85, -2.8, -50.0], "name": "F12:side:outline1_3|F12:side:outline1_4", "start": [-3.15, -2.8, -50.0]}, {"end": [55.0, 0.0, -1.145], "index": 2, "length": 9.990258, "mid": [55.0, 0.0, -6.140129], "name": "F10:side:outline1_2|F10:top", "start": [55.0, 0.0, -11.135258]}, {"end": [-55.0, 0.0, -1.145], "index": 3, "length": 110.... (9996 characters, code 9f44687d)
+
+    ? select.sharp_edges {"body": "Body2", "angle_deg": 1}
+    < {"selected": 30}
+
+    ? selection.get {"detail": false}
+    < {"count": 30, "items": [{"body": "Body2", "index": 0, "kind": "edge", "point": [-7.25, -2.8, -50.0], "type": "edge"}, {"body": "Body2", "index": 1, "kind": "edge", "point": [-6.85, -2.8, -50.0], "type": "edge"}, {"body": "Body2", "index": 2, "kind": "edge", "point": [55.0, 0.0, -6.140129], "type": "edge"}, {"body": "Body2", "index": 3, "kind": "edge", "point": [0.0, 0.0, -1.145], "type": "edge"}, {"body": "Body2", "index": 4, "kind": "edge", "point": [-55.0, 0.0, -6.140129], "type": "edge"}, {"body": "Body2", "index": 5, "kind": "edge", "point": [-36.308594, 0.0, -11.135258], "type": "edge"}, ... (2978 characters, code 2633327d)
+
+    ? select.clear {}
+    < {"selected": 0}
+
+> solid.chamfer {"body": "Body2", "edges": [{"body": "Body2", "index": 12}], "distance": 0.4, "tangent_chain": false}
+< {"changed_bodies": ["Body2"], "created_bodies": [], "feature": 14, "name": "Chamfer2", "picks": [{"body": "Body2", "distance": 0.0, "edge": "F10:top|F12:side:outline1_4", "index": 12, "pick": [-6.85, 0.0, -50.0]}], "removed_bodies": []}
+
+    ? body_topology {"body": "Body1"}
+    < {"body": "Body1", "edges": [{"end": [40.0, -2.5, -9.135258], "index": 0, "length": 5.990258, "mid": [40.0, -2.5, -6.140129], "name": "F4:side:l7|F8:blend(F4:side:l7|F4:top)", "start": [40.0, -2.5, -3.145]}, {"end": [39.5, -3.0, -3.145], "index": 1, "length": 0.707107, "mid": [39.75, -2.75, -3.145], "name": "F8:blend(F4:side:a7|F4:top)|F8:blend(F4:side:l7|F4:top)", "start": [40.0, -2.5, -3.145]}, {"end": [39.5, -3.0, -9.135258], "index": 2, "length": 5.990258, "mid": [39.5, -3.0, -6.140129], "name": "F4:top|F8:blend(F4:side:l7|F4:top)", "start": [39.5, -3.0, -3.145]}, {"end": [39.5, -3.0, -9.13... (33587 characters, code 4622e0af)
+
+    ? inspect.classify_points {"body": "Body1", "points": [[39.764704, -2.735296, -3.477758], [22.744416, -2.737504, 3.488472], [37.913998, -2.696647, -13.42006], [27.212611, -2.737622, -14.897635], [21.006451, -2.7745, -16.702753], [16.616608, -2.759955, -25.474733], [-22.105769, -2.748323, 3.606677], [14.79056, -2.696647, -38.284802], [-10.528754, -2.745938, -39.754062], [-15.161365, -2.696647, -37.913998], [-16.636517, -2.740045, -25.474733], [-18.444057, -2.7745, -19.265146], [-38.708943, -2.696647, 0.246868], [-27.212611, -2.737622, -14.897635], [-37.391868, -2.696647, -13.844201], [-39.735296, -2.764704, -3.477758], [-33.663951, -2.762378, 2.592622], [-22.744416, -2.737504, 3.488472], [33.663951, -2.737622, 2.617378], [38.284802, -2.696647, 0.768998], [-5.923513, -3.0, -11.170161], [20.49271, -0.475046, 3.855], [0.0, 6.0, -29.363976], [-23.876452, 5.135059, 3.315643], [-28.455077, 3.673353, 2.855], [-38.57428, 0.822413, 0.737778], [-40.0, 1.431861, -8.03673], [-37.882778, -2.01092, -13.709537], [-28.455077, -0.173353, -15.135258], [-20.757703, 0.956452, -17.225797], [-16.876562, 3.71035, -26.807201], [-14.759341, 0.822413, -38.57428], [9.551768, 4.491461, -40.0], [15.450842, -2.01092, -37.882778], [16.876562, 3.71035, -26.807201], [18.967102, 0.956452, -19.016399], [28.455077, -0.173353, -15.135258], [37.882778, -0.155746, -13.709537], [40.0, -1.401472, -8.03673], [38.57428, 2.677587, 0.737778], [28.455077, 3.673353, 2.855], [23.312084, 2.614941, 3.511848]]}
+    < {"body": "Body1", "results": [{"class": "on", "face": "F8:blend(F4:side:l7|F4:top)", "normal": [0.707107, -0.707107, 0.0]}, {"class": "on", "face": "F8:blend(F4:top|F5:blend(F4:side:l2#[F4:side:a3,F4:side:l8]|F4:side:l8#[F4:side:a7,F4:side:l2]))", "normal": [0.285408, -0.707107, 0.646948]}, {"class": "on", "face": "F8:blend(F4:side:a6|F4:top)", "normal": [0.476899, -0.707107, -0.52208]}, {"class": "on", "face": "F8:blend(F4:side:l6#[F4:side:a6,F4:side:l2]|F4:top)", "normal": [0.0, -0.707107, -0.707107]}, {"class": "on", "face": "F8:blend(F4:top|F5:blend(F4:side:l2#[F4:side:a2,F4:side:l6]|F4:si... (4359 characters, code 3c6b1ddc)
+
+    ? body_topology {"body": "Body2"}
+    < {"body": "Body2", "edges": [{"end": [-3.15, -0.4, -50.0], "index": 0, "length": 11.623893, "mid": [-6.85, -0.4, -50.0], "name": "F12:side:outline1_4|F14:blend(F10:top|F12:side:outline1_4)", "start": [-3.15, -0.4, -50.0]}, {"end": [-3.15, -2.8, -50.0], "index": 1, "length": 2.4, "mid": [-3.15, -1.6, -50.0], "name": "F12:side:outline1_4", "start": [-3.15, -0.4, -50.0]}, {"end": [-3.15, -2.8, -50.0], "index": 2, "length": 11.623893, "mid": [-6.85, -2.8, -50.0], "name": "F12:side:outline1_3|F12:side:outline1_4", "start": [-3.15, -2.8, -50.0]}, {"end": [-2.75, -2.8, -50.0], "index": 3, "length": 14... (10701 characters, code d2947779)
+
+    ? inspect.classify_points {"body": "Body2", "points": [[-6.445415, -2.624481, -48.845324], [-3.305219, -2.8, -48.739374], [-6.534029, -2.879346, -51.645982], [-4.698504, -3.0, -50.716006], [-3.706813, -0.11206, -51.702485], [6.030879, 0.0, -44.844389], [51.812384, 3.5, -11.135258], [55.0, 4.604159, -8.739417], [51.611251, 3.611251, -1.145], [-55.0, 2.395841, -8.739417], [-51.812384, 3.5, -11.135258], [-13.895612, 0.42145, -12.93932], [0.0, 7.0, -45.565395], [-12.876563, 3.5, -51.799129], [-9.843757, 3.967195, -55.0], [12.876563, 3.5, -51.799129], [13.895612, 3.07855, -12.93932]]}
+    < {"body": "Body2", "results": [{"class": "on", "face": "F12:side:outline1_4", "normal": [-0.781305, 0.0, 0.624149]}, {"class": "on", "face": "F12:side:outline1_3", "normal": [0.0, 1.0, 0.0]}, {"class": "on", "face": "F12:side:outline1_2", "normal": [-0.681791, 0.0, -0.731547]}, {"class": "on", "face": "F12:side:outline1_1", "normal": [0.0, -1.0, 0.0]}, {"class": "on", "face": "F14:blend(F10:top|F12:side:outline1_4)", "normal": [0.427712, -0.707107, -0.563083]}, {"class": "on", "face": "F10:top", "normal": [0.0, -1.0, 0.0]}, {"class": "on", "face": "F10:side:outline1_3", "normal": [0.0, 0.0, -1.... (1332 characters, code 7cf5c423)
+
+> solid.combine {"operation": "cut", "target": "Body1", "tools": ["Body2"], "keep_tools": false}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 15, "name": "Combine2", "removed_bodies": ["Body2"]}
+
+    ? inspect.classify_points {"body": "Body1", "points": [[39.764704, -2.735296, -3.477758], [22.744416, -2.737504, 3.488472], [37.913998, -2.696647, -13.42006], [27.212611, -2.737622, -14.897635], [21.006451, -2.7745, -16.702753], [16.616608, -2.759955, -25.474733], [-22.105769, -2.748323, 3.606677], [14.79056, -2.696647, -38.284802], [-10.528754, -2.745938, -39.754062], [-15.161365, -2.696647, -37.913998], [-16.636517, -2.740045, -25.474733], [-18.444057, -2.7745, -19.265146], [-38.708943, -2.696647, 0.246868], [-27.212611, -2.737622, -14.897635], [-37.391868, -2.696647, -13.844201], [-39.735296, -2.764704, -3.477758], [-33.663951, -2.762378, 2.592622], [-22.744416, -2.737504, 3.488472], [33.663951, -2.737622, 2.617378], [38.284802, -2.696647, 0.768998], [-5.923513, -3.0, -11.170161], [20.49271, -0.475046, 3.855], [0.0, 6.0, -29.363976], [-23.876452, 5.135059, 3.315643], [-28.455077, 3.673353, 2.855], [-38.57428, 0.822413, 0.737778], [-40.0, 1.431861, -8.03673], [-37.882778, -2.01092, -13.709537], [-28.455077, -0.173353, -15.135258], [-20.757703, 0.956452, -17.225797], [-16.876562, 3.71035, -26.807201], [-14.759341, 0.822413, -38.57428], [9.551768, 4.491461, -40.0], [15.450842, -2.01092, -37.882778], [16.876562, 3.71035, -26.807201], [18.967102, 0.956452, -19.016399], [28.455077, -0.173353, -15.135258], [37.882778, -0.155746, -13.709537], [40.0, -1.401472, -8.03673], [38.57428, 2.677587, 0.737778], [28.455077, 3.673353, 2.855], [23.312084, 2.614941, 3.511848], [-6.445415, -2.624481, -48.845324], [-3.305219, -2.8, -48.739374], [-6.534029, -2.879346, -51.645982], [-4.698504, -3.0, -50.716006], [-3.706813, -0.11206, -51.702485], [6.030879, 0.0, -44.844389], [51.812384, 3.5, -11.135258], [55.0, 4.604159, -8.739417], [51.611251, 3.611251, -1.145], [-55.0, 2.395841, -8.739417], [-51.812384, 3.5, -11.135258], [-13.895612, 0.42145, -12.93932], [0.0, 7.0, -45.565395], [-12.876563, 3.5, -51.799129], [-9.843757, 3.967195, -55.0], [12.876563, 3.5, -51.799129], [13.895612, 3.07855, -12.93932]]}
+    < {"body": "Body1", "results": [{"class": "on", "face": "F8:blend(F4:side:l7|F4:top)", "normal": [0.707107, -0.707107, 0.0]}, {"class": "on", "face": "F8:blend(F4:top|F5:blend(F4:side:l2#[F4:side:a3,F4:side:l8]|F4:side:l8#[F4:side:a7,F4:side:l2]))", "normal": [0.285408, -0.707107, 0.646948]}, {"class": "on", "face": "F8:blend(F4:side:a6|F4:top)", "normal": [0.476899, -0.707107, -0.52208]}, {"class": "on", "face": "F8:blend(F4:side:l6#[F4:side:a6,F4:side:l2]|F4:top)", "normal": [0.0, -0.707107, -0.707107]}, {"class": "on", "face": "F8:blend(F4:top|F5:blend(F4:side:l2#[F4:side:a2,F4:side:l6]|F4:si... (4712 characters, code 61a901b0)
+
+    ? body_topology {"body": "Body1"}
+    < {"body": "Body1", "edges": [{"end": [40.0, -2.5, -9.135258], "index": 0, "length": 5.990258, "mid": [40.0, -2.5, -6.140129], "name": "F4:side:l7|F8:blend(F4:side:l7|F4:top)", "start": [40.0, -2.5, -3.145]}, {"end": [39.5, -3.0, -3.145], "index": 1, "length": 0.707107, "mid": [39.75, -2.75, -3.145], "name": "F8:blend(F4:side:a7|F4:top)|F8:blend(F4:side:l7|F4:top)", "start": [40.0, -2.5, -3.145]}, {"end": [39.5, -3.0, -9.135258], "index": 2, "length": 5.990258, "mid": [39.5, -3.0, -6.140129], "name": "F4:top|F8:blend(F4:side:l7|F4:top)", "start": [39.5, -3.0, -3.145]}, {"end": [39.5, -3.0, -9.13... (46500 characters, code 30557ad4)
+
+    ? select.sharp_edges {"body": "Body1", "angle_deg": 1}
+    < {"selected": 90}
+
+    ? selection.get {"detail": false}
+    < {"count": 90, "items": [{"body": "Body1", "index": 0, "kind": "edge", "point": [40.0, -2.5, -6.140129], "type": "edge"}, {"body": "Body1", "index": 2, "kind": "edge", "point": [39.5, -3.0, -6.140129], "type": "edge"}, {"body": "Body1", "index": 4, "kind": "edge", "point": [24.61762, -3.0, 2.60087], "type": "edge"}, {"body": "Body1", "index": 6, "kind": "edge", "point": [24.672137, -2.5, 3.101], "type": "edge"}, {"body": "Body1", "index": 7, "kind": "edge", "point": [22.460691, -2.74996, 3.60504], "type": "edge"}, {"body": "Body1", "index": 8, "kind": "edge", "point": [38.242641, -2.5, -13.3778... (9173 characters, code b62b408c)
+
+    ? select.clear {}
+    < {"selected": 0}
+
+> solid.fillet {"body": "Body1", "edges": [{"body": "Body1", "index": 67}, {"body": "Body1", "index": 78}, {"body": "Body1", "index": 89}, {"body": "Body1", "index": 109}, {"body": "Body1", "index": 113}, {"body": "Body1", "index": 117}], "radius": 1.5, "tangent_chain": false}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 16, "name": "Fillet2", "picks": [{"body": "Body1", "distance": 0.0, "edge": "F10:side:outline1_1|F4:side:a8", "index": 67, "pick": [-39.656854, 3.0, -1.145]}, {"body": "Body1", "distance": 0.0, "edge": "F10:side:l5|F4:side:a1", "index": 78, "pick": [-12.876563, 3.0, -39.656854]}, {"body": "Body1", "distance": 0.0, "edge": "F10:side:outline1_3|F4:side:a6", "index": 89, "pick": [39.656854, 3.0, -11.135258]}, {"body": "Body1", "distance": 0.0, "edge": "F10:side:l4|F4:side:a5", "index": 109, "pick": [-39.656854, 3.0, -11.135258]}, {"bo... (874 characters, code e9e928e3)
+
+> sketch.create {"plane": {"origin": [0.0, 6.0, 0.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch4", "projected": null, "sketch": 17, "sketching_view": 1}
+
+> sketch.line {"points": [[12.876563, -19.0], [17.915991, -13.275]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.arc.three_point {"start": [17.915991, -13.275], "through": [19.45, -19.0], "end": [15.337853, -27.789676], "id": "outline1_2"}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.center", "outline1_2.start"]}, "sketch": {"dof": 7, "solved": true}}
+
+> sketch.arc.three_point {"start": [15.337853, -27.789676], "through": [14.376563, -28.13819], "end": [12.876563, -26.63819], "id": "outline1_3"}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.center", "outline1_3.start"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[12.876563, -26.63819], [12.876563, -19.0]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": []}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.mirror {"line": "y", "entities": ["outline1_1", "outline1_2", "outline1_3", "outline1_4"]}
+< {"created": {"constraints": ["k1", "k2", "k3", "k4", "k5", "k6"], "curves": ["l1", "l2", "a1", "a2", "l3"], "dimensions": [], "points": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]}, "curves": ["l2", "a1", "a2", "l3"], "sketch": {"dof": 10, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"id": "k1", "l": 4, "name": "Symmetry", "p": 1, "q": 9, "type": "symmetric"}, {"id": "k2", "l": 4, "name": "Symmetry", "p": 2, "q": 10, "type": "symmetric"}, {"id": "k3", "l": 4, "name": "Symmetry", "p": 3, "q": 11, "type": "symmetric"}, {"id": "k4", "l": 4, "name": "Symmetry", "p": 4, "q": 12, "type": "symmetric"}, {"id": "k5", "l": 4, "name": "Symmetry", "p": 5, "q": 13, "type": "symmetric"}, {"id": "k6", "l": 4, "name": "Symmetry", "p": 6, "q": 14, "type": "symmetric"}], "curves": [{"construction": false, "end": "outline1_1.end", "end_at": [17.915991, -13.275], "fixed": fa... (6467 characters, code 82d73f5d)
+
+> sketch.finish {}
+< {"profiles": 2, "sketch": 17}
+
+> solid.extrude {"distance": 9.0, "profiles": "all", "operation": "new", "body_name": "Body4", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body4"], "feature": 18, "name": "Extrude3", "removed_bodies": []}
+
+    ? body_topology {"body": "Body4"}
+    < {"body": "Body4", "edges": [{"end": [17.915991, -3.0, -13.275], "index": 0, "length": 16.015989, "mid": [19.273542, -3.0, -21.002438], "name": "F18:side:outline1_2|F18:top#[F18:side:outline1_1,F18:side:outline1_2,F18:side:outline1_3,F18:side:outline1_4]", "start": [15.337853, -3.0, -27.789676]}, {"end": [12.876563, -3.0, -19.0], "index": 1, "length": 7.627022, "mid": [15.396277, -3.0, -16.1375], "name": "F18:side:outline1_1|F18:top#[F18:side:outline1_1,F18:side:outline1_2,F18:side:outline1_3,F18:side:outline1_4]", "start": [17.915991, -3.0, -13.275]}, {"end": [12.876563, -3.0, -26.63819], "ind... (8651 characters, code 8e6cef93)
+
+    ? select.sharp_edges {"body": "Body4", "angle_deg": 1}
+    < {"selected": 20}
+
+    ? selection.get {"detail": false}
+    < {"count": 20, "items": [{"body": "Body4", "index": 0, "kind": "edge", "point": [19.273542, -3.0, -21.002438], "type": "edge"}, {"body": "Body4", "index": 1, "kind": "edge", "point": [15.396277, -3.0, -16.1375], "type": "edge"}, {"body": "Body4", "index": 2, "kind": "edge", "point": [12.876563, -3.0, -22.819095], "type": "edge"}, {"body": "Body4", "index": 3, "kind": "edge", "point": [13.740927, -3.0, -27.996854], "type": "edge"}, {"body": "Body4", "index": 5, "kind": "edge", "point": [13.740927, 6.0, -27.996854], "type": "edge"}, {"body": "Body4", "index": 7, "kind": "edge", "point": [19.27354... (2070 characters, code 4605d057)
+
+    ? select.clear {}
+    < {"selected": 0}
+
+> solid.chamfer {"body": "Body4", "edges": [{"body": "Body4", "index": 0}, {"body": "Body4", "index": 1}, {"body": "Body4", "index": 2}, {"body": "Body4", "index": 3}, {"body": "Body4", "index": 12}, {"body": "Body4", "index": 13}, {"body": "Body4", "index": 14}, {"body": "Body4", "index": 15}], "distance": 0.5, "tangent_chain": false}
+< {"changed_bodies": ["Body4"], "created_bodies": [], "feature": 19, "name": "Chamfer3", "picks": [{"body": "Body4", "distance": 0.0, "edge": "F18:side:outline1_2|F18:top#[F18:side:outline1_1,F18:side:outline1_2,F18:side:outline1_3,F18:side:outline1_4]", "index": 0, "pick": [19.273542, -3.0, -21.002438]}, {"body": "Body4", "distance": 0.0, "edge": "F18:side:outline1_1|F18:top#[F18:side:outline1_1,F18:side:outline1_2,F18:side:outline1_3,F18:side:outline1_4]", "index": 1, "pick": [15.396277, -3.0, -16.1375]}, {"body": "Body4", "distance": 0.0, "edge": "F18:side:outline1_4|F18:top#[F18:side:outline... (1627 characters, code 280bed0e)
+
+> solid.combine {"operation": "join", "target": "Body1", "tools": ["Body4"], "keep_tools": false, "touching": "one_body"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 20, "name": "Combine3", "removed_bodies": ["Body4"]}
+
+> sketch.create {"plane": {"origin": [-41.0, 0.0, 0.0], "x_dir": [0.0, 1.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch5", "projected": null, "sketch": 21, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, -1.145], [7.0, -0.445]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[7.0, -0.445], [7.0, -2.145]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[7.0, -2.145], [0.0, -2.145]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[0.0, -2.145], [0.0, -1.145]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": []}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 21}
+
+> solid.extrude {"distance": 82.0, "profiles": "all", "operation": "new", "body_name": "Body5", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body5"], "feature": 22, "name": "Extrude4", "removed_bodies": []}
+
+> solid.combine {"operation": "cut", "target": "Body1", "tools": ["Body5"], "keep_tools": false}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 23, "name": "Combine4", "removed_bodies": ["Body5"]}
+
+> solid.cylinder {"diameter": 14.9, "height": 7.0, "base": [-8.0, 0.0, -19.0], "axis": [0.0, 1.0, 0.0], "operation": "new", "body_name": "Body6"}
+< {"changed_bodies": [], "created_bodies": ["Body6"], "feature": 24, "name": "Cylinder1", "removed_bodies": []}
+
+> solid.combine {"operation": "cut", "target": "Body1", "tools": ["Body6"], "keep_tools": false, "name": "Cut 1"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 25, "name": "Cut 1", "removed_bodies": ["Body6"]}
+
+> solid.pattern.rectangular {"dir1": [16.0, 0.0, 0.0], "count1": 2, "spacing1": 16.0, "features": ["Cut 1"], "participants": ["Body1"], "name": "Pattern 1"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 26, "name": "Pattern 1", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [-8.0, 0.0, -8.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch6", "projected": null, "sketch": 27, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, -3.0], [2.1, -3.0]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[2.1, -3.0], [2.1, -2.8]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[2.1, -2.8], [1.7, -2.8]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[1.7, -2.8], [1.7, -0.9]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[1.7, -0.9], [4.7, -0.9]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[4.7, -0.9], [4.7, 0.0]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": ["outline1_6.end"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.line {"points": [[4.7, 0.0], [0.0, 0.0]], "ids": ["outline1_7"]}
+< {"created": {"constraints": ["k1"], "curves": ["outline1_7"], "dimensions": [], "points": ["outline1_7.end"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.line {"points": [[0.0, 0.0], [0.0, -3.0]], "ids": ["outline1_8"]}
+< {"created": {"constraints": ["k2"], "curves": ["outline1_8"], "dimensions": [], "points": ["outline1_8.start"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 27}
+
+> solid.revolve {"axis": "y", "profiles": "all", "operation": "new", "body_name": "Body7", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body7"], "feature": 28, "name": "Revolve2", "removed_bodies": []}
+
+> solid.combine {"operation": "cut", "target": "Body1", "tools": ["Body7"], "keep_tools": false, "name": "Cut 2"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 29, "name": "Cut 2", "removed_bodies": ["Body7"]}
+
+> solid.pattern.rectangular {"dir1": [16.0, 0.0, 0.0], "count1": 2, "spacing1": 16.0, "features": ["Cut 2"], "participants": ["Body1"], "name": "Pattern 2"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 30, "name": "Pattern 2", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [0.0, -0.05, -20.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}, "name": "Body8 start"}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Body8 start", "projected": null, "sketch": 31, "sketching_view": 1}
+
+> sketch.rectangle.rounded {"p0": [-1.15, -20.0], "p1": [1.15, 20.0], "radius": 1.0}
+< {"arcs": ["a1", "a2", "a3", "a4"], "centre": "p13", "constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17"], "created": {"constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17"], "curves": ["l1", "l2", "l3", "l4", "a1", "a2", "a3", "a4", "l5"], "dimensions": ["k7"], "points": ["p5", "p6", "a1.center", "p7", "p8", "a2.center", "p9", "p10", "a3.center", "p11", "p12", "a4.center", "p13"]}, "curves": ["l1", "l2", "l3", "l4", "a1", "a2", "a3", "a4"], "diagonal": "l5",... (723 characters, code 4b0240d4)
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 31}
+
+> sketch.create {"plane": {"origin": [0.0, 4.05, -20.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}, "name": "Body8 end"}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Body8 end", "projected": null, "sketch": 32, "sketching_view": 1}
+
+> sketch.rectangle.rounded {"p0": [-0.75, -20.0], "p1": [0.75, 20.0], "radius": 0.74}
+< {"arcs": ["a1", "a2", "a3", "a4"], "centre": "p13", "constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17"], "created": {"constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17"], "curves": ["l1", "l2", "l3", "l4", "a1", "a2", "a3", "a4", "l5"], "dimensions": ["k7"], "points": ["p5", "p6", "a1.center", "p7", "p8", "a2.center", "p9", "p10", "a3.center", "p11", "p12", "a4.center", "p13"]}, "curves": ["l1", "l2", "l3", "l4", "a1", "a2", "a3", "a4"], "diagonal": "l5",... (723 characters, code cb552b7e)
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 32}
+
+> solid.loft {"sections": [{"sketch": "Body8 start"}, {"sketch": "Body8 end"}], "operation": "new", "body_name": "Body8"}
+< {"changed_bodies": [], "created_bodies": ["Body8"], "feature": 33, "name": "Loft1", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [0.0, 6.0, 0.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch7", "projected": null, "sketch": 34, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, 1.855], [34.0, 1.855]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[34.0, 1.855], [34.0, 2.855]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[34.0, 2.855], [29.4, 2.855]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[29.4, 2.855], [27.8, 18.0]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[27.8, 18.0], [13.7, 18.0]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[13.7, 18.0], [10.7, 12.8]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": ["outline1_6.end"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.line {"points": [[10.7, 12.8], [0.0, 12.8]], "ids": ["outline1_7"]}
+< {"created": {"constraints": [], "curves": ["outline1_7"], "dimensions": [], "points": ["outline1_7.end"]}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.line {"points": [[0.0, 12.8], [0.0, 1.855]], "ids": ["outline1_8"]}
+< {"created": {"constraints": [], "curves": ["outline1_8"], "dimensions": [], "points": []}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.fillet {"a": "outline1_3", "b": "outline1_4", "radius": 5.0}
+< {"constraints": ["k1", "k2", "k3"], "created": {"constraints": ["k1", "k2"], "curves": ["a1"], "dimensions": ["k3"], "point_count": 3}, "moved_to_virtual_corner": [], "param": "d23", "sketch": {"dof": 16, "solved": true}, "virtual_corners": []}
+
+> sketch.fillet {"a": "outline1_4", "b": "outline1_5", "radius": 5.0}
+< {"constraints": ["k4", "k5", "k6"], "created": {"constraints": ["k4", "k5"], "curves": ["a2"], "dimensions": ["k6"], "point_count": 3}, "moved_to_virtual_corner": [], "param": "d24", "sketch": {"dof": 16, "solved": true}, "virtual_corners": []}
+
+> sketch.fillet {"a": "outline1_5", "b": "outline1_6", "radius": 5.0}
+< {"constraints": ["k7", "k8", "k9"], "created": {"constraints": ["k7", "k8"], "curves": ["a3"], "dimensions": ["k9"], "point_count": 3}, "moved_to_virtual_corner": [], "param": "d25", "sketch": {"dof": 16, "solved": true}, "virtual_corners": []}
+
+> sketch.fillet {"a": "outline1_6", "b": "outline1_7", "radius": 5.0}
+< {"constraints": ["k10", "k11", "k12"], "created": {"constraints": ["k10", "k11"], "curves": ["a4"], "dimensions": ["k12"], "point_count": 3}, "moved_to_virtual_corner": [], "param": "d26", "sketch": {"dof": 16, "solved": true}, "virtual_corners": []}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 34}
+
+> solid.extrude {"distance": 9.0, "profiles": "all", "operation": "new", "body_name": "Body9", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body9"], "feature": 35, "name": "Extrude5", "removed_bodies": []}
+
+    ? body_topology {"body": "Body9"}
+    < {"body": "Body9", "edges": [{"end": [0.0, -3.0, 1.855], "index": 0, "length": 10.945, "mid": [0.0, -3.0, 7.3275], "name": "F35:side:outline1_8|F35:top", "start": [0.0, -3.0, 12.8]}, {"end": [34.0, -3.0, 1.855], "index": 1, "length": 34.0, "mid": [17.0, -3.0, 1.855], "name": "F35:side:outline1_1|F35:top", "start": [0.0, -3.0, 1.855]}, {"end": [34.0, -3.0, 2.855], "index": 2, "length": 1.0, "mid": [34.0, -3.0, 2.355], "name": "F35:side:outline1_2|F35:top", "start": [34.0, -3.0, 1.855]}, {"end": [33.899598, -3.0, 2.855], "index": 3, "length": 0.100402, "mid": [33.949799, -3.0, 2.855], "name": "F3... (9346 characters, code aea32de5)
+
+    ? select.sharp_edges {"body": "Body9", "angle_deg": 1}
+    < {"selected": 28}
+
+    ? selection.get {"detail": false}
+    < {"count": 28, "items": [{"body": "Body9", "index": 0, "kind": "edge", "point": [0.0, -3.0, 7.3275], "type": "edge"}, {"body": "Body9", "index": 1, "kind": "edge", "point": [17.0, -3.0, 1.855], "type": "edge"}, {"body": "Body9", "index": 2, "kind": "edge", "point": [34.0, -3.0, 2.355], "type": "edge"}, {"body": "Body9", "index": 3, "kind": "edge", "point": [33.949799, -3.0, 2.855], "type": "edge"}, {"body": "Body9", "index": 4, "kind": "edge", "point": [30.554939, -3.0, 4.138381], "type": "edge"}, {"body": "Body9", "index": 5, "kind": "edge", "point": [28.6, -3.0, 10.4275], "type": "edge"}, {"b... (2721 characters, code 4420b669)
+
+    ? select.clear {}
+    < {"selected": 0}
+
+> solid.chamfer {"body": "Body9", "edges": [{"body": "Body9", "index": 7}], "distance": 0.5, "tangent_chain": true}
+< {"changed_bodies": ["Body9"], "created_bodies": [], "feature": 36, "name": "Chamfer4", "picks": [{"body": "Body9", "distance": 0.0, "edge": "F35:side:outline1_5|F35:top", "index": 7, "pick": [19.944111, -3.0, 18.0]}], "removed_bodies": []}
+
+> solid.mirror {"plane": {"origin": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0]}, "bodies": ["Body9"], "body_names": ["Body10"]}
+< {"changed_bodies": [], "created_bodies": ["Body10"], "feature": 37, "name": "Mirror1", "removed_bodies": []}
+
+> solid.combine {"operation": "join", "target": "Body1", "tools": ["Body8", "Body9", "Body10"], "keep_tools": false, "touching": "one_body"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 38, "name": "Combine5", "removed_bodies": ["Body8", "Body9", "Body10"]}
+
+> sketch.create {"plane": {"origin": [-8.0, 0.0, -19.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch8", "projected": null, "sketch": 39, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, 0.0], [4.7, 0.0]], "ids": ["outline1_1"]}
+< {"created": {"constraints": ["k1"], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 2, "solved": true}}
+
+> sketch.line {"points": [[4.7, 0.0], [4.7, 2.4]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[4.7, 2.4], [1.05, 2.4]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[1.05, 2.4], [1.05, 4.4]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[1.05, 4.4], [0.0, 4.4]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[0.0, 4.4], [0.0, 0.0]], "ids": ["outline1_6"]}
+< {"created": {"constraints": ["k2"], "curves": ["outline1_6"], "dimensions": [], "points": ["outline1_6.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 39}
+
+> solid.revolve {"axis": "y", "profiles": "all", "operation": "new", "body_name": "Body11", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body11"], "feature": 40, "name": "Revolve3", "removed_bodies": []}
+
+> solid.combine {"operation": "join", "target": "Body1", "tools": ["Body11"], "keep_tools": false, "name": "Join 1", "touching": "one_body"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 41, "name": "Join 1", "removed_bodies": ["Body11"]}
+
+> solid.pattern.rectangular {"dir1": [16.0, 0.0, 0.0], "count1": 2, "spacing1": 16.0, "features": ["Join 1"], "participants": ["Body1"], "name": "Pattern 3"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 42, "name": "Pattern 3", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [-80.0, 0.0, 0.0], "x_dir": [0.0, 1.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch9", "projected": null, "sketch": 43, "sketching_view": 1}
+
+> sketch.line {"points": [[8.5, 4.75], [15.0, 4.75]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[15.0, 4.75], [15.0, 15.25]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[15.0, 15.25], [8.5, 15.25]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.arc.three_point {"start": [8.5, 15.25], "through": [3.25, 10.0], "end": [8.5, 4.75], "id": "outline1_4"}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.center"]}, "sketch": {"dof": 9, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 43}
+
+> solid.extrude {"distance": 160.0, "profiles": "all", "operation": "new", "body_name": "Body12", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body12"], "feature": 44, "name": "Extrude6", "removed_bodies": []}
+
+> solid.combine {"operation": "cut", "target": "Body1", "tools": ["Body12"], "keep_tools": false}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 45, "name": "Combine6", "removed_bodies": ["Body12"]}
+
+> solid.box {"length": 12.5, "width": 15.0, "height": 18.2, "corner": [-26.25, -0.55, 1.8], "operation": "new", "body_name": "Body13"}
+< {"changed_bodies": [], "created_bodies": ["Body13"], "feature": 46, "name": "Box1", "removed_bodies": []}
+
+> solid.combine {"operation": "cut", "target": "Body1", "tools": ["Body13"], "keep_tools": false, "name": "Cut 3"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 47, "name": "Cut 3", "removed_bodies": ["Body13"]}
+
+> solid.pattern.rectangular {"dir1": [40.0, 0.0, 0.0], "count1": 2, "spacing1": 40.0, "features": ["Cut 3"], "participants": ["Body1"], "name": "Pattern 4"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 48, "name": "Pattern 4", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [-20.0, -0.55, 2.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch10", "projected": null, "sketch": 49, "sketching_view": 1}
+
+> sketch.line {"points": [[2.45, 0.0], [2.45, 0.3]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[2.45, 0.3], [3.3, 1.3]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[3.3, 1.3], [3.3, 1.7]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[3.3, 1.7], [-3.3, 1.7]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[-3.3, 1.7], [-3.3, 1.3]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[-3.3, 1.3], [-2.45, 0.3]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": ["outline1_6.end"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.line {"points": [[-2.45, 0.3], [-2.45, 0.0]], "ids": ["outline1_7"]}
+< {"created": {"constraints": [], "curves": ["outline1_7"], "dimensions": [], "points": ["outline1_7.end"]}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.line {"points": [[-2.45, 0.0], [2.45, 0.0]], "ids": ["outline1_8"]}
+< {"created": {"constraints": [], "curves": ["outline1_8"], "dimensions": [], "points": []}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 49}
+
+> solid.extrude {"distance": 14.57, "profiles": "all", "operation": "new", "body_name": "Body14", "touching": "one_body"}
+< {"changed_bodies": [], "created_bodies": ["Body14"], "feature": 50, "name": "Extrude7", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [-20.0, -0.55, 16.57], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}, "name": "Body15 start"}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Body15 start", "projected": null, "sketch": 51, "sketching_view": 1}
+
+> sketch.line {"points": [[2.45, 0.0], [2.45, 0.3]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[2.45, 0.3], [3.3, 1.3]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[3.3, 1.3], [3.3, 1.7]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[3.3, 1.7], [-3.3, 1.7]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[-3.3, 1.7], [-3.3, 1.3]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[-3.3, 1.3], [-2.45, 0.3]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": ["outline1_6.end"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.line {"points": [[-2.45, 0.3], [-2.45, 0.0]], "ids": ["outline1_7"]}
+< {"created": {"constraints": [], "curves": ["outline1_7"], "dimensions": [], "points": ["outline1_7.end"]}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.line {"points": [[-2.45, 0.0], [2.45, 0.0]], "ids": ["outline1_8"]}
+< {"created": {"constraints": [], "curves": ["outline1_8"], "dimensions": [], "points": []}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 51}
+
+> sketch.create {"plane": {"origin": [-20.0, -0.55, 16.75], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}, "name": "Body15 end"}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Body15 end", "projected": null, "sketch": 52, "sketching_view": 1}
+
+> sketch.line {"points": [[2.27, 0.0], [2.27, 0.366164]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[2.27, 0.366164], [3.12, 1.366164]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[3.12, 1.366164], [3.12, 1.52]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[3.12, 1.52], [-3.12, 1.52]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[-3.12, 1.52], [-3.12, 1.366164]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": ["outline1_5.end"]}, "sketch": {"dof": 12, "solved": true}}
+
+> sketch.line {"points": [[-3.12, 1.366164], [-2.27, 0.366164]], "ids": ["outline1_6"]}
+< {"created": {"constraints": [], "curves": ["outline1_6"], "dimensions": [], "points": ["outline1_6.end"]}, "sketch": {"dof": 14, "solved": true}}
+
+> sketch.line {"points": [[-2.27, 0.366164], [-2.27, 0.0]], "ids": ["outline1_7"]}
+< {"created": {"constraints": [], "curves": ["outline1_7"], "dimensions": [], "points": ["outline1_7.end"]}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.line {"points": [[-2.27, 0.0], [2.27, 0.0]], "ids": ["outline1_8"]}
+< {"created": {"constraints": [], "curves": ["outline1_8"], "dimensions": [], "points": []}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 52}
+
+> solid.loft {"sections": [{"sketch": "Body15 start"}, {"sketch": "Body15 end"}], "operation": "new", "body_name": "Body15"}
+< {"changed_bodies": [], "created_bodies": ["Body15"], "feature": 53, "name": "Loft2", "removed_bodies": []}
+
+> solid.combine {"operation": "join", "target": "Body14", "tools": ["Body15"], "keep_tools": false, "touching": "one_body"}
+< {"changed_bodies": ["Body14"], "created_bodies": [], "feature": 54, "name": "Combine7", "removed_bodies": ["Body15"]}
+
+> solid.combine {"operation": "join", "target": "Body1", "tools": ["Body14"], "keep_tools": false, "name": "Join 2", "touching": "one_body"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 55, "name": "Join 2", "removed_bodies": ["Body14"]}
+
+> solid.pattern.rectangular {"dir1": [40.0, 0.0, 0.0], "count1": 2, "spacing1": 40.0, "features": ["Join 2"], "participants": ["Body1"], "name": "Pattern 5"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 56, "name": "Pattern 5", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [0.0, -2.6, 0.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 0.0, 1.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch11", "projected": null, "sketch": 57, "sketching_view": 1}
+
+> sketch.line {"points": [[-3.0, -0.4], [3.0, -0.4], [3.0, 0.4], [-3.0, 0.4]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l1", "l2", "l3", "l4"], "dimensions": [], "points": ["l1.start", "l1.end", "l2.end", "l3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[-0.4, -3.0], [0.4, -3.0], [0.4, 3.0], [-0.4, 3.0]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l5", "l6", "l7", "l8"], "dimensions": [], "points": ["l5.start", "l5.end", "l6.end", "l7.end"]}, "sketch": {"dof": 16, "solved": true}}
+
+> sketch.line {"points": [[4.6, -1.1], [5.4, -1.1], [5.4, 1.1], [4.6, 1.1]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l9", "l10", "l11", "l12"], "dimensions": [], "points": ["l9.start", "l9.end", "l10.end", "l11.end"]}, "sketch": {"dof": 24, "solved": true}}
+
+> sketch.pattern.rectangular {"dir": [10.0, 0.0], "count": 4, "spacing": 10.0, "entities": ["l9", "l10", "l11", "l12"]}
+< {"center": null, "created": {"constraints": ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11", "k12"], "curves": ["l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24"], "dimensions": ["k13"], "points": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12"]}, "pattern": "pat1", "sketch": {"dof": 24, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"angle": 0.0, "center": null, "directions": [null, null], "id": "k1", "name": "Pattern", "offset": [10.0, 0.0], "p": 9, "q": 13, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k2", "name": "Pattern", "offset": [10.0, 0.0], "p": 10, "q": 14, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k3", "name": "Pattern", "offset": [10.0, 0.0], "p": 11, "q": 15, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k4", "name": "Pattern", "offset": [10.0, 0.0], ... (14253 characters, code b419bfe1)
+
+> sketch.line {"points": [[-4.6, -1.1], [-5.4, -1.1], [-5.4, 1.1], [-4.6, 1.1]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l25", "l26", "l27", "l28"], "dimensions": [], "points": ["l25.start", "l25.end", "l26.end", "l27.end"]}, "sketch": {"dof": 32, "solved": true}}
+
+> sketch.pattern.rectangular {"dir": [-10.0, 0.0], "count": 4, "spacing": 10.0, "entities": ["l25", "l26", "l27", "l28"]}
+< {"center": null, "created": {"constraints": ["k14", "k15", "k16", "k17", "k18", "k19", "k20", "k21", "k22", "k23", "k24", "k25"], "curves": ["l29", "l30", "l31", "l32", "l33", "l34", "l35", "l36", "l37", "l38", "l39", "l40"], "dimensions": ["k26"], "points": ["p13", "p14", "p15", "p16", "p17", "p18", "p19", "p20", "p21", "p22", "p23", "p24"]}, "pattern": "pat2", "sketch": {"dof": 32, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"angle": 0.0, "center": null, "directions": [null, null], "id": "k1", "name": "Pattern", "offset": [10.0, 0.0], "p": 9, "q": 13, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k2", "name": "Pattern", "offset": [10.0, 0.0], "p": 10, "q": 14, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k3", "name": "Pattern", "offset": [10.0, 0.0], "p": 11, "q": 15, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k4", "name": "Pattern", "offset": [10.0, 0.0], ... (23147 characters, code ff84c50a)
+
+> sketch.line {"points": [[9.6, -2.0], [10.4, -2.0], [10.4, 2.0], [9.6, 2.0]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l41", "l42", "l43", "l44"], "dimensions": [], "points": ["l41.start", "l41.end", "l42.end", "l43.end"]}, "sketch": {"dof": 40, "solved": true}}
+
+> sketch.pattern.rectangular {"dir": [10.0, 0.0], "count": 3, "spacing": 10.0, "entities": ["l41", "l42", "l43", "l44"]}
+< {"center": null, "created": {"constraints": ["k27", "k28", "k29", "k30", "k31", "k32", "k33", "k34"], "curves": ["l45", "l46", "l47", "l48", "l49", "l50", "l51", "l52"], "dimensions": ["k35"], "points": ["p25", "p26", "p27", "p28", "p29", "p30", "p31", "p32"]}, "pattern": "pat3", "sketch": {"dof": 40, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"angle": 0.0, "center": null, "directions": [null, null], "id": "k1", "name": "Pattern", "offset": [10.0, 0.0], "p": 9, "q": 13, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k2", "name": "Pattern", "offset": [10.0, 0.0], "p": 10, "q": 14, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k3", "name": "Pattern", "offset": [10.0, 0.0], "p": 11, "q": 15, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k4", "name": "Pattern", "offset": [10.0, 0.0], ... (29629 characters, code 6a6ff959)
+
+> sketch.line {"points": [[-9.6, -2.0], [-10.4, -2.0], [-10.4, 2.0], [-9.6, 2.0]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l53", "l54", "l55", "l56"], "dimensions": [], "points": ["l53.start", "l53.end", "l54.end", "l55.end"]}, "sketch": {"dof": 48, "solved": true}}
+
+> sketch.pattern.rectangular {"dir": [-10.0, 0.0], "count": 3, "spacing": 10.0, "entities": ["l53", "l54", "l55", "l56"]}
+< {"center": null, "created": {"constraints": ["k36", "k37", "k38", "k39", "k40", "k41", "k42", "k43"], "curves": ["l57", "l58", "l59", "l60", "l61", "l62", "l63", "l64"], "dimensions": ["k44"], "points": ["p33", "p34", "p35", "p36", "p37", "p38", "p39", "p40"]}, "pattern": "pat4", "sketch": {"dof": 48, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"angle": 0.0, "center": null, "directions": [null, null], "id": "k1", "name": "Pattern", "offset": [10.0, 0.0], "p": 9, "q": 13, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k2", "name": "Pattern", "offset": [10.0, 0.0], "p": 10, "q": 14, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k3", "name": "Pattern", "offset": [10.0, 0.0], "p": 11, "q": 15, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k4", "name": "Pattern", "offset": [10.0, 0.0], ... (36194 characters, code 5fe3269c)
+
+> sketch.line {"points": [[-1.1, -5.4], [1.1, -5.4], [1.1, -4.6], [-1.1, -4.6]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l65", "l66", "l67", "l68"], "dimensions": [], "points": ["l65.start", "l65.end", "l66.end", "l67.end"]}, "sketch": {"dof": 56, "solved": true}}
+
+> sketch.pattern.rectangular {"dir": [0.0, -10.0], "count": 4, "spacing": 10.0, "entities": ["l65", "l66", "l67", "l68"]}
+< {"center": null, "created": {"constraints": ["k45", "k46", "k47", "k48", "k49", "k50", "k51", "k52", "k53", "k54", "k55", "k56"], "curves": ["l69", "l70", "l71", "l72", "l73", "l74", "l75", "l76", "l77", "l78", "l79", "l80"], "dimensions": ["k57"], "points": ["p41", "p42", "p43", "p44", "p45", "p46", "p47", "p48", "p49", "p50", "p51", "p52"]}, "pattern": "pat5", "sketch": {"dof": 56, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"angle": 0.0, "center": null, "directions": [null, null], "id": "k1", "name": "Pattern", "offset": [10.0, 0.0], "p": 9, "q": 13, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k2", "name": "Pattern", "offset": [10.0, 0.0], "p": 10, "q": 14, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k3", "name": "Pattern", "offset": [10.0, 0.0], "p": 11, "q": 15, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k4", "name": "Pattern", "offset": [10.0, 0.0], ... (45089 characters, code c2f87a30)
+
+> sketch.line {"points": [[-2.0, -10.4], [2.0, -10.4], [2.0, -9.6], [-2.0, -9.6]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l81", "l82", "l83", "l84"], "dimensions": [], "points": ["l81.start", "l81.end", "l82.end", "l83.end"]}, "sketch": {"dof": 64, "solved": true}}
+
+> sketch.pattern.rectangular {"dir": [0.0, -10.0], "count": 3, "spacing": 10.0, "entities": ["l81", "l82", "l83", "l84"]}
+< {"center": null, "created": {"constraints": ["k58", "k59", "k60", "k61", "k62", "k63", "k64", "k65"], "curves": ["l85", "l86", "l87", "l88", "l89", "l90", "l91", "l92"], "dimensions": ["k66"], "points": ["p53", "p54", "p55", "p56", "p57", "p58", "p59", "p60"]}, "pattern": "pat6", "sketch": {"dof": 64, "solved": true}}
+
+    ? sketch.inspect {}
+    < {"constraints": [{"angle": 0.0, "center": null, "directions": [null, null], "id": "k1", "name": "Pattern", "offset": [10.0, 0.0], "p": 9, "q": 13, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k2", "name": "Pattern", "offset": [10.0, 0.0], "p": 10, "q": 14, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k3", "name": "Pattern", "offset": [10.0, 0.0], "p": 11, "q": 15, "type": "pattern_point"}, {"angle": 0.0, "center": null, "directions": [null, null], "id": "k4", "name": "Pattern", "offset": [10.0, 0.0], ... (51654 characters, code b42d3827)
+
+> sketch.line {"points": [[-1.1, 4.6], [1.1, 4.6], [1.1, 5.4], [-1.1, 5.4]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l93", "l94", "l95", "l96"], "dimensions": [], "points": ["l93.start", "l93.end", "l94.end", "l95.end"]}, "sketch": {"dof": 72, "solved": true}}
+
+> sketch.line {"points": [[-2.0, 9.6], [2.0, 9.6], [2.0, 10.4], [-2.0, 10.4]], "closed": true}
+< {"created": {"constraints": [], "curves": ["l97", "l98", "l99", "l100"], "dimensions": [], "points": ["l97.start", "l97.end", "l98.end", "l99.end"]}, "sketch": {"dof": 80, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 28, "sketch": 57}
+
+> solid.extrude {"distance": 0.4, "profiles": "all", "operation": "cut", "targets": ["Body1"]}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 58, "name": "Extrude8", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [20.0, 0.0, -5.758695], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch12", "projected": null, "sketch": 59, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, -3.0], [1.5, -3.0]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[1.5, -3.0], [1.5, -1.5]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[1.5, -1.5], [1.0, -1.0]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[1.0, -1.0], [0.0, -1.0]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[0.0, -1.0], [0.0, -3.0]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": []}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 59}
+
+> solid.revolve {"axis": "y", "profiles": "all", "operation": "cut", "targets": ["Body1"], "name": "Cut 4"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 60, "name": "Cut 4", "removed_bodies": []}
+
+> solid.pattern.rectangular {"dir1": [10.0, 0.0, 0.0], "count1": 2, "spacing1": 10.0, "features": ["Cut 4"], "participants": ["Body1"], "name": "Pattern 6"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 61, "name": "Pattern 6", "removed_bodies": []}
+
+> solid.pattern.rectangular {"dir1": [-50.0, 0.0, 0.0], "count1": 2, "spacing1": 50.0, "features": ["Cut 4", "Pattern 6"], "participants": ["Body1"], "name": "Pattern 7"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 62, "name": "Pattern 7", "removed_bodies": []}
+
+> sketch.create {"plane": {"origin": [-7.5, 0.0, -20.0], "x_dir": [1.0, 0.0, 0.0], "y_dir": [0.0, 1.0, 0.0]}}
+< {"attachment": "fixed", "created": {"constraints": [], "curves": [], "dimensions": [], "points": []}, "frame": "world", "name": "Sketch13", "projected": null, "sketch": 63, "sketching_view": 1}
+
+> sketch.line {"points": [[0.0, -3.0], [1.5, -3.0]], "ids": ["outline1_1"]}
+< {"created": {"constraints": [], "curves": ["outline1_1"], "dimensions": [], "points": ["outline1_1.start", "outline1_1.end"]}, "sketch": {"dof": 4, "solved": true}}
+
+> sketch.line {"points": [[1.5, -3.0], [1.5, -1.5]], "ids": ["outline1_2"]}
+< {"created": {"constraints": [], "curves": ["outline1_2"], "dimensions": [], "points": ["outline1_2.end"]}, "sketch": {"dof": 6, "solved": true}}
+
+> sketch.line {"points": [[1.5, -1.5], [1.0, -1.0]], "ids": ["outline1_3"]}
+< {"created": {"constraints": [], "curves": ["outline1_3"], "dimensions": [], "points": ["outline1_3.end"]}, "sketch": {"dof": 8, "solved": true}}
+
+> sketch.line {"points": [[1.0, -1.0], [0.0, -1.0]], "ids": ["outline1_4"]}
+< {"created": {"constraints": [], "curves": ["outline1_4"], "dimensions": [], "points": ["outline1_4.end"]}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.line {"points": [[0.0, -1.0], [0.0, -3.0]], "ids": ["outline1_5"]}
+< {"created": {"constraints": [], "curves": ["outline1_5"], "dimensions": [], "points": []}, "sketch": {"dof": 10, "solved": true}}
+
+> sketch.finish {}
+< {"profiles": 1, "sketch": 63}
+
+> solid.revolve {"axis": "y", "profiles": "all", "operation": "cut", "targets": ["Body1"], "name": "Cut 5"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 64, "name": "Cut 5", "removed_bodies": []}
+
+> solid.pattern.rectangular {"dir1": [15.0, 0.0, 0.0], "count1": 2, "spacing1": 15.0, "dir2": [0.0, 0.0, -10.0], "count2": 2, "spacing2": 10.0, "features": ["Cut 5"], "participants": ["Body1"], "name": "Pattern 8"}
+< {"changed_bodies": ["Body1"], "created_bodies": [], "feature": 65, "name": "Pattern 8", "removed_bodies": []}
+
+> appearance.assign {"components": ["1"], "color": "#b80d0a"}
+< {"appearance": {"color": "#b80d0a", "name": "Custom", "opacity": 1.0}, "bodies": [], "components": [1], "faces": []}
+
+> component.activate {"component": 0}
+< {"active": 0}
+
+    ? measure {}
+    < {"bodies": [{"area_mm2": 10146.268137, "bbox": {"max": [40.0, 6.0, 18.0], "min": [-40.0, -3.0, -40.0]}, "center_of_mass": [0.0, 0.22458, -7.795819], "closed": true, "density_g_cm3": 1.29, "edges": 747, "face_types": {"cone": 26, "cylinder": 49, "other": 2, "plane": 234}, "faces": 311, "kernel": {"edges": 752, "faces": 312, "shells": 1, "vertices": 484}, "mass_g": 19.310355, "material": "Default", "measured_by": "smlib", "name": "Body1", "notes": [], "vertices": 480, "volume_mm3": 14969.26769}], "body_count": 1, "total": {"area_mm2": 10146.268137, "bbox": {"max": [40.0, 6.0, 18.0], "min": [-40.... (737 characters, code c899f7e9)

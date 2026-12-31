@@ -1,0 +1,26 @@
+made: 2026-12-31 13:34 UTC
+workspace: 5dfbce40208ea69ff24ba7cab3dff6275e37a9c2
+catalog: c018f52cf23bdaf953068759806793c6f58a17b5
+cbf: 36eb2e3a441817458b72d44e222a5dbce93a23fb
+cbf_version: 0.3.0.dev6+g36eb2e3
+programs: {solidcraft: 0.77.0, mitcad: 0.98.0}
+seconds:
+  example: {solidcraft: 1.3, mitcad: 0.4}
+  hub75_center_coupler: {solidcraft: 2.9, mitcad: 1.6}
+  hub75_center_gauge: {solidcraft: 2.1, mitcad: 0.7}
+  hub75_clamp_test: {solidcraft: 3.7, mitcad: 0.9}
+  hub75_corner_coupler_left: {solidcraft: 2.5, mitcad: 1.1}
+  hub75_corner_coupler_left_tube_rail: {solidcraft: 2.3, mitcad: 0.8}
+  hub75_corner_coupler_left_tube_receiver: {solidcraft: 2.8, mitcad: 1.4}
+  hub75_corner_coupler_right: {solidcraft: 2.6, mitcad: 1.2}
+  hub75_corner_coupler_right_tube_rail: {solidcraft: 2.4, mitcad: 1.0}
+  hub75_corner_coupler_right_tube_receiver: {solidcraft: 2.9, mitcad: 1.5}
+  hub75_corner_gauge: {solidcraft: 1.8, mitcad: 0.6}
+  hub75_corner_tube_set: {solidcraft: 4.0, mitcad: 1.8}
+  hub75_edge_coupler: {solidcraft: 3.0, mitcad: 1.5}
+  hub75_edge_coupler_tube_rail: {solidcraft: 3.4, mitcad: 1.5}
+  hub75_edge_coupler_tube_receiver: {solidcraft: 4.3, mitcad: 2.3}
+  hub75_edge_gauge: {solidcraft: 2.9, mitcad: 1.0}
+  hub75_edge_tube_set: {solidcraft: 5.5, mitcad: 2.7}
+  hub75_slide_test: {solidcraft: 1.6, mitcad: 0.6}
+  hub75_tube_clamp: {solidcraft: 1.7, mitcad: 0.4}
