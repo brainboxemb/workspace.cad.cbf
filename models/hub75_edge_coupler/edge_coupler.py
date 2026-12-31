@@ -1,8 +1,8 @@
 """The coupler at the edge of a display, where two HUB75 panels meet.
 
-It is screwed on the back of the panels and keeps them in line. This is the
-standard one, with a ruler and measuring holes on the back. It has nothing to hold a
-tube of the frame.
+It is screwed on the back of the panels and keeps them in line. On the back are a ruler
+and measuring holes. The standard one has nothing to hold a tube of the frame. With
+`tube` it gets a wall outside the display, with places for two tube clamps.
 
 How it lies: the panels touch the plane Y = 0, with X to the right and Z up. Z = 0 is
 the outside of the display, so the panels are at -Z. The base is behind them, at -Y.
@@ -22,7 +22,8 @@ What goes into the panels is at +Y.
                                             base
 
 The sizes of the panel, the screw holes and pins, and the marks on the back are in
-`hub75_coupler_shared/`. The other couplers need them too.
+`hub75_coupler_shared/`. The other couplers need them too. So is what holds a clamp, in
+`tube_clamp.py`.
 """
 
 from cbf import (
@@ -40,6 +41,7 @@ from cbf import (
 )
 from cbf.helpers import half, midpoint
 from coupler_marks import (
+    END_MARGIN,
     FIRST_HOLE,
     LONG_LINE,
     PITCH,
@@ -48,6 +50,7 @@ from coupler_marks import (
     line_depth,
     lines_down,
     lines_to_the_right,
+    lines_up,
     measuring_hole,
     middle_cross,
     middle_of,
@@ -63,14 +66,28 @@ from hub75_panel import (
     RIB_X,
     SCREW_X,
 )
+from tube_clamp import (
+    WALL_FRONT,
+    clamp_room,
+    receiver_foot,
+    receiver_groove,
+    tube_rail,
+)
 
 END_RADIUS = 6  # the round corners at the end of an arm
 EDGE_LAND = 1  # how far the base goes on above the lying arm, in the middle
 BUSHING_Z = EDGE_SCREW_Z - PIN_Z
 
+# The wall for the tube clamps, above the lying arm. In the middle it is lower.
+WALL_TOP, WALL_MIDDLE = 18, 12.8
+WALL_RADIUS = 5
+
 # From the left panel to the right one.
 BOTH_SCREWS = Linear(2, x=2 * SCREW_X)
 BOTH_PINS = Linear(2, x=2 * PIN_X)
+
+CLAMP_X = 20
+BOTH_CLAMPS = Linear(2, x=2 * CLAMP_X)
 
 
 @component(name="Edge coupler", color="#b80d0a")
@@ -88,6 +105,7 @@ class EdgeCoupler:
     screw = Parameter(3.4)  # hole for an M3 screw
     ridge = Parameter(4)  # how far the ridge goes between the panels
     marks = True  # the ruler and the measuring holes on the back
+    tube = None  # "rail" or "receiver", to hold two tube clamps; only for Medium
 
     def build(self):
         # Sizes that follow from the others.
@@ -107,6 +125,8 @@ class EdgeCoupler:
         # Only down, because above Z = 0 there are no panels. It is `move` and not `at`,
         # because the ridge begins a little inside the base, and must stay there.
         body = body + ridge(reach, self.ridge, self.fit).move(z=-half(reach))
+        if self.tube:
+            body = self._hold_clamps(body, rib_top + self.wall)
         if self.marks:
             body = body - self._ruler(reach)
             sides, down = self._measuring_holes(
@@ -169,6 +189,53 @@ class EdgeCoupler:
             bushing_wall(rib_x, BUSHING_Z, self.wall, tip).mirror(Axis.Y)
         return drawing.extrude(-self.base - self.guide)
 
+    def _hold_clamps(self, body, top):
+        """Add the wall outside the display, with the two places for a clamp.
+
+        Seen from above, with the panels at the top:
+
+               #    #############    #      WALL_FRONT
+               #    #############    #
+               # || ############# || #      a rail, or a foot with a groove
+            #############################
+            #############################   the back
+                 -CLAMP_X     CLAMP_X
+        """
+        body = body + self._wall(top)
+        body = body - clamp_room(self.guide).move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
+        if self.tube == "rail":
+            return body + tube_rail().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
+        body = body + receiver_foot().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
+        return body - receiver_groove().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
+
+    def _wall(self, top):
+        r"""The wall outside the display, on the guide around the edge.
+
+        The right half is drawn, and mirrored to the left. All corners are round:
+
+            Z
+            |        5-------4           WALL_TOP
+            |       /         \
+            7------6           \         WALL_MIDDLE
+            |                   \
+            |                    3---2   top of the guide, and the wall begins 1 mm
+            0------------------------1   inside it, so that they become one solid
+        """
+        with Sketch(Plane.XZ.offset(self.base)) as drawing:
+            right = (
+                Outline(0, top - 1)  # 0
+                .line_to(34, top - 1)  # 1
+                .line_to(34, top)  # 2
+                .line_to(29.4, top, radius=WALL_RADIUS)  # 3
+                .line_to(27.8, WALL_TOP, radius=WALL_RADIUS)  # 4
+                .line_to(13.7, WALL_TOP, radius=WALL_RADIUS)  # 5
+                .line_to(10.7, WALL_MIDDLE, radius=WALL_RADIUS)  # 6
+                .line_to(0, WALL_MIDDLE)  # 7
+                .close()
+            )
+            right.mirror(Axis.Y)
+        return drawing.extrude(-self.base - WALL_FRONT)
+
     def _ribs(self, reach, rib_x, rib_top, rib_bottom):
         """What the ribs of the panels need. Beside it, the guides (#) are left.
 
@@ -228,7 +295,7 @@ class EdgeCoupler:
         """The lines on the back, all in one drawing.
 
         At every 10 mm the line is long, and halfway it is short. So each arm has two
-        rows. Up there is no arm, and so no line:
+        rows. Up there is no arm, and so no line. Only the wall for the clamps has two:
 
              .    |    .    |    .  --+--  .    |    .    |    .
              |    |    |    |    |    |    |    |    |    |    |
@@ -242,6 +309,9 @@ class EdgeCoupler:
             lines_to_the_right(LONG_LINE, 10, reach).mirror(Axis.Y)
             lines_down(SHORT_LINE, 5, reach)
             lines_down(LONG_LINE, 10, reach)
+            if self.tube:
+                lines_up(SHORT_LINE, 5, WALL_MIDDLE + END_MARGIN)
+                lines_up(LONG_LINE, 10, WALL_MIDDLE + END_MARGIN)
         return drawing.extrude(-line_depth(self.base))
 
     def _measuring_holes(self, reach, arm_x, bottom):

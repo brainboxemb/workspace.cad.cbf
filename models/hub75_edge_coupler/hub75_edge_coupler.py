@@ -2,18 +2,15 @@
 
 It joins two panels at the edge of the display. The shape is in `edge_coupler.py`.
 
-There are three kinds of edge coupler. This is the first one:
+There are three kinds of edge coupler:
 
-    Standard        with a ruler and measuring holes on the back: this model
-    Tube rail       with two rails, on which a loose tube clamp slides: not made yet
-    Tube receiver   with two grooves, into which a tube clamp slides: not made yet
+    Standard        with nothing to hold a tube: this model
+    Tube rail       with two rails, on which a loose tube clamp slides
+    Tube receiver   with two grooves, into which a tube clamp slides
 
 ---
 title: HUB75 edge coupler, standard
 source: "`hub75_frame_coupler`, variant Edge with its rear pattern, in the CBPF catalog"
-not_here_yet:
-  - "Tube rail: two rails on the back, on which a loose tube clamp slides."
-  - "Tube receiver: two grooves on the back, into which a tube clamp slides."
 expected:
   solids: 1
   volume: 11660.0970
