@@ -30,11 +30,8 @@ clamps and the tube. They are the same for every size of the couplers.
 
 from cbf import (
     Anchor,
-    Axis,
     Box,
-    Cylinder,
     Dovetail,
-    Linear,
     Outline,
     Plane,
     Sketch,
@@ -104,10 +101,13 @@ def receiver_dovetail(clearance):
 
 RECEIVER_DOVETAIL = receiver_dovetail(CLEARANCE)
 
-# The finger stands in the back of the coupler, and only its foot is fixed.
+# The finger stands in a window in the back of the coupler, and only its foot is fixed.
+# Above the window the back goes on, so the groove is closed there.
 FINGER_WIDTH = 6
 FINGER_GAP = 0.8  # the slits beside it
-NUB_BOTTOM, NUB_TOP = 14, 16.8
+FINGER_FOOT, FINGER_END = 1.8, 13.8
+FINGER_OPENING = 1.5  # above its end, to bend it back with a small screwdriver
+NUB_BOTTOM, NUB_TOP = 10.5, 13.3
 NUB_FRONT = -0.2  # it goes 0.6 into the clamp, which begins at -0.8
 
 
@@ -138,51 +138,52 @@ def receiver_groove():
     return _upright(groove).at(y=SLIDE_FRONT, z=midpoint(ROOM_BOTTOM, ROOM_TOP))
 
 
-def finger_thickness(base):
-    """The finger is thinner in a thin base, so that the clamp never rubs over it."""
-    return cadmath.min(1.2, base - 1.2)
-
-
-def finger_room(base):
-    """What to cut away in front of the finger, so that the clamp slides past it."""
-    front = finger_thickness(base) - base
+def finger_window(base):
+    """The window in the back in which the finger stands."""
     return Box(
         FINGER_WIDTH + 2 * FINGER_GAP,
-        EDGE_FRONT - front,
-        ROOM_TOP - ROOM_BOTTOM,
+        base + 1 + EDGE_FRONT,
+        FINGER_END + FINGER_OPENING - FINGER_FOOT,
         anchor=Anchor.FRONT_BOTTOM,
-    ).at(y=front, z=ROOM_BOTTOM)
+    ).at(y=-base - 1, z=FINGER_FOOT)
 
 
-def finger_slits(base):
-    """The two slits that make the finger loose from the back."""
-    aside = half(FINGER_WIDTH + FINGER_GAP)
-    slit = Box(FINGER_GAP, 2 * base, ROOM_TOP - ROOM_BOTTOM, anchor=Anchor.BOTTOM)
-    return slit.at(x=-aside, y=-base, z=ROOM_BOTTOM).pattern(Linear(2, x=2 * aside))
+def finger(base):
+    r"""The finger with its nub. The clamp pushes it back, and it falls in the notch.
 
-
-def finger_nub(base):
-    r"""The nub on the finger. The clamp pushes it back, and then it falls in the notch.
-
-    Seen from the right:
+    Seen from the right. The dots are the back of the coupler around the window:
 
         Z
-        |  4         NUB_TOP
-        |  |\
-        |  | \       here the clamp comes down along the slope
-        |  |  3
-        |  1--2      NUB_BOTTOM: square, so the clamp cannot go up again
-        +------- Y
+        |  :::::
+        |
+        |  8-7             FINGER_END, with the opening above it
+        |  | 6             NUB_TOP
+        |  | |\
+        |  | | \           here the clamp comes down along the slope
+        |  | |  5
+        |  | 3--4          NUB_BOTTOM: square, so the clamp cannot go up again
+        |  | |
+        |  | |
+        |  |  \_           round, because here it bends
+        |  |:::2:::        FINGER_FOOT
+        |  0---1:::        a little in the base, so that they become one solid
+        +------------- Y
     """
-    inside = finger_thickness(base) - base - 0.5  # a little in the finger
-    front = finger_thickness(base) - base
+    # Thinner in a thin base, so that the clamp never rubs over it.
+    thickness = cadmath.min(1, base - 1.2)
+    front = thickness - base
     with Sketch(Plane.YZ.offset(-half(FINGER_WIDTH))) as side:
         (
-            Outline(inside, NUB_BOTTOM)  # 1
-            .line_to(NUB_FRONT, NUB_BOTTOM)  # 2
-            .line_to(NUB_FRONT, NUB_BOTTOM + 0.6)  # 3
-            .line_to(front, NUB_TOP)  # 4
-            .line_to(inside, NUB_TOP)
+            Outline(-base, FINGER_FOOT - 1)  # 0
+            .line_to(front + 1, FINGER_FOOT - 1)  # 1
+            .line_to(front + 1, FINGER_FOOT)  # 2
+            .line_to(front, FINGER_FOOT, radius=0.5)
+            .line_to(front, NUB_BOTTOM)  # 3
+            .line_to(NUB_FRONT, NUB_BOTTOM)  # 4
+            .line_to(NUB_FRONT, NUB_BOTTOM + 0.6)  # 5
+            .line_to(front, NUB_TOP)  # 6
+            .line_to(front, FINGER_END)  # 7
+            .line_to(-base, FINGER_END)  # 8
             .close()
         )
     return side.extrude(FINGER_WIDTH)
@@ -204,18 +205,27 @@ def clamp_room(floor):
 def tube_room(length):
     r"""What to cut away around the tube, to both sides of the middle.
 
-    High guides come past the middle of the tube. There the room goes straight on, so
-    that the tube can come in from the front:
+    It is round behind the tube, and goes straight on to the front. High guides come
+    past the middle of the tube, and so the tube can still come in from the front:
 
         Z
-        |    .-------
-        |   (    O        O: the middle of the tube
-        |    '-------
-        +------------- Y
+        |    .-3--------2
+        |   4    O      |     O: the middle of the tube
+        |    '-0--------1
+        +----------------- Y
     """
-    tube = Cylinder(d=TUBE_ROOM, h=length, axis=Axis.X, anchor=Anchor.CENTER)
-    front = Box(length, TUBE_ROOM, TUBE_ROOM, anchor=Anchor.FRONT)
-    return (tube + front).at(y=TUBE_Y, z=TUBE_Z)
+    radius = half(TUBE_ROOM)
+    low, high = TUBE_Z - radius, TUBE_Z + radius
+    with Sketch(Plane.YZ.offset(-half(length))) as side:
+        (
+            Outline(TUBE_Y, low)  # 0
+            .line_to(ROOM_DEPTH, low)  # 1
+            .line_to(ROOM_DEPTH, high)  # 2
+            .line_to(TUBE_Y, high)  # 3
+            .arc_to(TUBE_Y, low, through=(TUBE_Y - radius, TUBE_Z))  # 4
+            .close()
+        )
+    return side.extrude(length)
 
 
 def _upright(slide):

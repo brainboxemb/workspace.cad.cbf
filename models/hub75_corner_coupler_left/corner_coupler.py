@@ -72,9 +72,8 @@ from tube_clamp import (
     EDGE_FRONT,
     FLOOR,
     clamp_room,
-    finger_nub,
-    finger_room,
-    finger_slits,
+    finger,
+    finger_window,
     receiver_groove,
     tube_rail,
     tube_room,
@@ -217,9 +216,8 @@ class CornerCoupler:
         body = body - clamp_room(EDGE_FRONT).move(x=CLAMP_X)
         body = body - receiver_groove().move(x=CLAMP_X)
         # The click.
-        body = body - finger_room(self.base).move(x=CLAMP_X)
-        body = body - finger_slits(self.base).move(x=CLAMP_X)
-        return body + finger_nub(self.base).move(x=CLAMP_X)
+        body = body - finger_window(self.base).move(x=CLAMP_X)
+        return body + finger(self.base).move(x=CLAMP_X)
 
     def _ribs(self, reach, rib_left, rib_right, rib_top, rib_bottom):
         """What the ribs of the panel need. Beside it, the guides (#) are left.

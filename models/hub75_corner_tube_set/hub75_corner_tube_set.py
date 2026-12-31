@@ -8,7 +8,7 @@ title: "SET: HUB75 corner coupler on a tube"
 source: made here, from the models in this workspace
 expected:
   solids: 3
-  volume: 20026.5352
+  volume: 20037.2972
   minimum: [-20, -3, -40]
   maximum: [80, 13.60122, 19.5]
   reason: >-

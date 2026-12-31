@@ -70,9 +70,8 @@ from tube_clamp import (
     EDGE_FRONT,
     FLOOR,
     clamp_room,
-    finger_nub,
-    finger_room,
-    finger_slits,
+    finger,
+    finger_window,
     receiver_groove,
     tube_rail,
     tube_room,
@@ -232,11 +231,9 @@ class EdgeCoupler:
         groove = receiver_groove().move(x=-clamps)
         body = body - room.pattern(both) - groove.pattern(both)
         # The click.
-        room = finger_room(self.base).move(x=-clamps)
-        slits = finger_slits(self.base).move(x=-clamps)
-        nub = finger_nub(self.base).move(x=-clamps)
-        body = body - room.pattern(both) - slits.pattern(both)
-        return body + nub.pattern(both)
+        window = finger_window(self.base).move(x=-clamps)
+        body = body - window.pattern(both)
+        return body + finger(self.base).move(x=-clamps).pattern(both)
 
     def _wall(self, top, inside=0, outside=0, foot_radius=WALL_RADIUS):
         r"""The wall outside the display, on the guide around the edge.
