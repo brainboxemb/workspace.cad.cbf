@@ -4,10 +4,13 @@ Each function gives one solid at the origin. The panel touches the plane Y = 0, 
 base of the coupler is behind it, at -Y. The coupler puts each one in its place.
 """
 
+from math import sqrt
+
 from cbf import Anchor, Axis, Cylinder, Outline, Plane, Rectangle, Sketch, cadmath
 from cbf.helpers import half
 from hub75_panel import (
     BUSHING_DIAMETER,
+    PIN_X,
     ROOM,
     SCREW_TUBE_DIAMETER,
     SCREW_TUBE_HEIGHT,
@@ -84,6 +87,44 @@ def bushing_room(depth):
     """What to cut away for a bushing of the panel, with its axis on Y."""
     return Cylinder(
         d=BUSHING_DIAMETER + 2 * ROOM, h=depth, axis=Axis.Y, anchor=Anchor.FRONT
+    )
+
+
+def bushing_wall(rib_x, z, wall, tip):
+    r"""Draw what a guide needs more, for a wall of `wall` thick around a bushing.
+
+    It is for the couplers at the edge and the corner. There the bushing is on PIN_X, at
+    height `z`, and the guide begins at `rib_x`, to the right of it:
+
+            rib_x
+        Z     |    __2      higher than 1 and 2, the guide is wide enough
+        |     | _-'   \
+        |  O  1'       3    O: the bushing
+        |     |       /
+        |     5   C  /      C: the middle of a small round of `tip`, from 4 to 5
+        |      \___.4
+
+    In Small this round is the end of the guide. In the other sizes the guide goes on,
+    and the round lies inside it.
+    """
+    radius = half(BUSHING_DIAMETER) + ROOM + wall
+    # The small round touches the line at rib_x, and the large round from inside. So C
+    # is `radius - tip` away from O.
+    to_c = radius - tip
+    right = rib_x + tip - PIN_X
+    down = cadmath.sqrt(to_c * to_c - right * right)
+    # From O through C to 4 is one straight line, as long as the radius.
+    longer = radius / to_c
+    return (
+        Outline(rib_x, z)  # 1
+        .line_to(PIN_X + radius * sqrt(3) / 2, z + half(radius))  # 2, 30 degrees up
+        .arc_to(
+            PIN_X + right * longer,
+            z - down * longer,
+            through=(PIN_X + radius, z),  # 3
+        )  # 4
+        .arc_to(rib_x, z - down, through=(rib_x + tip, z - down - tip))  # 5
+        .close()
     )
 
 

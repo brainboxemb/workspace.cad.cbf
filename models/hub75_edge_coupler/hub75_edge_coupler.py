@@ -11,10 +11,6 @@ There are three kinds of edge coupler. This is the first one:
 ---
 title: HUB75 edge coupler, standard
 source: "`hub75_frame_coupler`, variant Edge with its rear pattern, in the CBPF catalog"
-waits_for_cbf:
-  - >-
-    The corners of the T are rounded on the solid, not in the drawing. In a drawing,
-    SolidCraft can lose them when you go from Small to Medium.
 not_here_yet:
   - "Tube rail: two rails on the back, on which a loose tube clamp slides."
   - "Tube receiver: two grooves on the back, into which a tube clamp slides."

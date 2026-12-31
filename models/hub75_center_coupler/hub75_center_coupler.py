@@ -5,10 +5,6 @@ It joins four panels in the middle of a display. The shape is in `center_coupler
 ---
 title: HUB75 center coupler
 source: "`hub75_frame_coupler`, variant Center, in the CBPF catalog"
-waits_for_cbf:
-  - >-
-    The corners of the cross are rounded on the solid, not in the drawing. In a drawing,
-    SolidCraft loses them when you go from Small to Medium.
 expected:
   solids: 1
   volume: 17601.7069

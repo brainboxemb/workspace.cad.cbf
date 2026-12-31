@@ -25,8 +25,6 @@ The sizes of the panel, the screw holes and pins, and the marks on the back are 
 `hub75_coupler_shared/`. The other couplers need them too.
 """
 
-from math import sqrt
-
 from cbf import (
     Axis,
     Edges,
@@ -54,17 +52,15 @@ from coupler_marks import (
     middle_cross,
     middle_of,
 )
-from coupler_mounting import bushing_room, pin, ridge, screw_hole
+from coupler_mounting import bushing_room, bushing_wall, pin, ridge, screw_hole
 from hub75_panel import (
     BAY_RADIUS,
-    BUSHING_DIAMETER,
     EDGE_RIB_BOTTOM,
     EDGE_RIB_TOP,
     EDGE_SCREW_Z,
     PIN_X,
     PIN_Z,
     RIB_X,
-    ROOM,
     SCREW_X,
 )
 
@@ -124,9 +120,9 @@ class EdgeCoupler:
     def _t_with_guides(self, reach, rib_x, rib_top, rib_bottom):
         """The base with the guides on it.
 
-        Two bars make a cross as thick as the base and the guides together. The top of
-        the cross is cut off, and then the ribs of the panels are cut out. There only
-        the base is left.
+        Two round rectangles make a cross, as thick as the base and the guides together.
+        The top of the cross is cut off, and then the ribs of the panels are cut out.
+        There only the base is left.
 
                    :         :
                    :         :             cut off, EDGE_LAND above the lying arm
@@ -148,76 +144,29 @@ class EdgeCoupler:
         straight = reach - cadmath.max(arm_x, -bottom)
         inner_radius = cadmath.min(10, straight - end_radius - 0.25)
 
-        upright = self._bar(2 * arm_x, self.size, 0, end_radius)
-        lying = self._bar(self.size, top - bottom, midpoint(top, bottom), end_radius)
-        cross = upright + lying
-        cross = cross.fillet(inner_radius, Edges.between(upright.side, lying.side))
-        t = cross.split(Plane.XY.offset(top + EDGE_LAND)).negative
+        with Sketch(Plane.XZ.offset(self.base)) as drawing:
+            upright = Rectangle(2 * arm_x, self.size, radius=end_radius)
+            lying = Rectangle(self.size, top - bottom, radius=end_radius)
+            upright + lying.at(y=midpoint(top, bottom))
+        cross = drawing.extrude(-self.base - self.guide)
+        # The sharp corners that are left are the four between the two rectangles.
+        body = cross.fillet(inner_radius, Edges.along())
+        body = body.split(Plane.XY.offset(top + EDGE_LAND)).negative
 
         ribs = self._ribs(reach, rib_x, rib_top, rib_bottom)
-        guides = t - ribs
-        # Round the sharp ends of the guides, where a rib leaves the round end of a bar.
+        # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
         # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, half(self.wall) - 0.05)
-        guides = guides.fillet(tip, Edges.between(upright.side, ribs.side))
-        guides = guides.fillet(tip, Edges.between(lying.side, ribs.side))
-        return guides + self._bushing_walls(rib_x, tip)
-
-    def _bar(self, length, height, z, radius):
-        """One arm, with round corners and its middle at `z`.
-
-        The corners are rounded on the solid and not in the drawing. In a drawing,
-        SolidCraft can lose them when you go from Small to Medium.
-        """
-        with Sketch(Plane.XZ.offset(self.base)) as drawing:
-            Rectangle(length, height).at(y=z)
-        bar = drawing.extrude(-self.base - self.guide)
-        return bar.fillet(radius, Edges.along())
+        body = (body - ribs).fillet(tip, Edges.between(cross.side, ribs.side))
+        return body + self._bushing_walls(rib_x, tip)
 
     def _bushing_walls(self, rib_x, tip):
-        r"""What the guides need more, for a wall around both bushings.
+        """What the guides need more, for a wall around both bushings.
 
-        `build` cuts the room for the bushings later. The right one is drawn, and
-        mirrored to the left:
-
-                rib_x
-            Z     |    __2      higher than 1 and 2, the guide is wide enough
-            |     | _-'   \
-            |  O  1'       3    O: the bushing, on PIN_X
-            |     |       /
-            |     5   C  /      C: the middle of a small round, from 4 to 5
-            |      \___.4
-
-        In Small this round is the end of the guide. In the other sizes the guide goes
-        on, and the round lies inside it.
+        `build` cuts the room for the bushings later.
         """
-        radius = half(BUSHING_DIAMETER) + ROOM + self.wall
-        # The small round touches the line at rib_x, and the large round from inside.
-        # So C is `radius - tip` away from O.
-        to_c = radius - tip
-        right = rib_x + tip - PIN_X
-        down = cadmath.sqrt(to_c * to_c - right * right)
-        # From O through C to 4 is one straight line, as long as the radius.
-        longer = radius / to_c
-
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
-            wall = (
-                Outline(rib_x, BUSHING_Z)  # 1
-                # 30 degrees up from O
-                .line_to(PIN_X + radius * sqrt(3) / 2, BUSHING_Z + half(radius))  # 2
-                .arc_to(
-                    PIN_X + right * longer,
-                    BUSHING_Z - down * longer,
-                    through=(PIN_X + radius, BUSHING_Z),  # 3
-                )  # 4
-                .arc_to(
-                    rib_x,
-                    BUSHING_Z - down,
-                    through=(rib_x + tip, BUSHING_Z - down - tip),
-                )  # 5
-                .close()
-            )
-            wall.mirror(Axis.Y)
+            bushing_wall(rib_x, BUSHING_Z, self.wall, tip).mirror(Axis.Y)
         return drawing.extrude(-self.base - self.guide)
 
     def _ribs(self, reach, rib_x, rib_top, rib_bottom):
