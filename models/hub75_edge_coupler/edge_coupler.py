@@ -56,6 +56,7 @@ from coupler_marks import (
     middle_of,
 )
 from coupler_mounting import (
+    BACK_CHAMFER,
     bushing_room,
     bushing_wall,
     pin,
@@ -185,6 +186,7 @@ class EdgeCoupler:
         # The sharp corners that are left are the four between the two rectangles.
         body = cross.fillet(inner_radius, Edges.along())
         body = body.split(Plane.XY.offset(top + EDGE_LAND)).negative
+        body = body.chamfer(BACK_CHAMFER, Edges.around(cross.bottom))
 
         ribs = self._ribs(reach, rib_x, rib_top, rib_bottom)
         # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
@@ -201,7 +203,9 @@ class EdgeCoupler:
         """
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
             bushing_wall(rib_x, BUSHING_Z, self.wall, tip).mirror(Axis.Y)
-        return drawing.extrude(-self.base - self.guide)
+        walls = drawing.extrude(-self.base - self.guide)
+        # They stick out a little below the lying arm, so there they need a chamfer too.
+        return walls.chamfer(BACK_CHAMFER, Edges.around(walls.bottom))
 
     def _hold_clamps(self, body, top):
         """Add the wall outside the display, with the two places for a clamp.
@@ -247,7 +251,7 @@ class EdgeCoupler:
     def _wall(self, top, inside=0, outside=0, foot_radius=WALL_RADIUS):
         r"""The wall outside the display, on the guide around the edge.
 
-        The right half is drawn, and mirrored to the left. All corners are round. The
+        The right half is made, and mirrored to the left. All corners are round. The
         high part gets wider by `inside` to the middle, and by `outside` to the end. All
         of it, except the middle, goes along with the clamp.
 
@@ -265,19 +269,27 @@ class EdgeCoupler:
         foot = cadmath.min(clamps + 9.4 + outside, end - 1)
         foot_radius = cadmath.min(foot_radius, 1.09 * (end - foot))
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
-            right = (
+            (
                 Outline(0, top - 1)  # 0
                 .line_to(end, top - 1)  # 1
                 .line_to(end, top)  # 2
                 .line_to(foot, top, radius=foot_radius)  # 3
                 .line_to(foot - 1.6, WALL_TOP, radius=WALL_RADIUS)  # 4
-                .line_to(clamps - 6.3 - inside, WALL_TOP, radius=WALL_RADIUS)  # 5
+                .line_to(
+                    clamps - 6.3 - inside, WALL_TOP, radius=WALL_RADIUS, name="top"
+                )  # 5
                 .line_to(clamps - 9.3 - inside, WALL_MIDDLE, radius=WALL_RADIUS)  # 6
                 .line_to(0, WALL_MIDDLE)  # 7
                 .close()
             )
-            right.mirror(Axis.Y)
-        return drawing.extrude(-self.base - self.guide)
+        right = drawing.extrude(-self.base - self.guide)
+        # From the top it goes on along the whole wall, up to the sharp corner at 2.
+        right = right.chamfer(
+            BACK_CHAMFER,
+            Edges.between(right.bottom, right.face("top")),
+            tangent_chain=True,
+        )
+        return right + right.mirror(Plane.YZ)
 
     def _ribs(self, reach, rib_x, rib_top, rib_bottom):
         """What the ribs of the panels need. Beside it, the guides (#) are left.

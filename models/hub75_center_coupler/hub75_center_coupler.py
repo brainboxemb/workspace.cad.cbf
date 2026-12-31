@@ -7,10 +7,12 @@ title: HUB75 center coupler
 source: "`hub75_frame_coupler`, variant Center, in the CBPF catalog"
 expected:
   solids: 1
-  volume: 17601.7069
+  volume: 17566.5589
   minimum: [-40, -3, -40]
   maximum: [40, 6, 40]
-  reason: For Medium, measured on the coupler of the CBPF catalog.
+  reason: >-
+    For Medium, measured on the coupler of the CBPF catalog. The chamfer around the back
+    takes off 35.148, from `back_chamfer_calculation.py`.
 """
 
 from cbf import Configuration, Configurations, Parameter

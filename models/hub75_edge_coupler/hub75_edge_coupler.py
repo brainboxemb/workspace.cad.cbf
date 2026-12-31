@@ -13,13 +13,14 @@ title: HUB75 edge coupler, standard
 source: "`hub75_frame_coupler`, variant Edge with its rear pattern, in the CBPF catalog"
 expected:
   solids: 1
-  volume: 11660.0970
+  volume: 11632.4880
   minimum: [-40, -3, -40]
   maximum: [40, 6, 3.855]
   reason: >-
     For Medium, 11659.3270 from the verification of the CBPF catalog. There the ruler
     also has lines on the very end of the arms, together 0.7699. Here it stops 4 mm
-    before the end, as on the center coupler.
+    before the end, as on the center coupler. The chamfer around the back takes off
+    27.609, from `back_chamfer_calculation.py`.
 """
 
 from cbf import Configuration, Configurations, Parameter

@@ -17,7 +17,7 @@ source: >-
   CBPF catalog
 expected:
   solids: 1
-  volume: 14999.8991
+  volume: 14969.2741
   minimum: [-40, -3, -40]
   maximum: [40, 6, 18]
   reason: >-
@@ -25,7 +25,8 @@ expected:
     is different here. The room for the clamps goes on through the guide, which takes
     132.255. The wall has rounder sizes and lies closed on the guide: 12.180 less. The
     smaller end of the rails leaves 0.782, and the end lines of the ruler 0.770. The
-    wall is as high as the guides, without the room for the tube: 383.714 more.
+    wall is as high as the guides, without the room for the tube: 383.714 more. The
+    chamfer around the back takes off 30.625, from `back_chamfer_calculation.py`.
 """
 
 from edge_coupler import EdgeCoupler

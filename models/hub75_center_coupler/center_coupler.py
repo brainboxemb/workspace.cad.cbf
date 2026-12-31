@@ -47,7 +47,7 @@ from coupler_marks import (
     middle_cross,
     middle_of,
 )
-from coupler_mounting import bushing_room, pin, ridge, screw_hole
+from coupler_mounting import BACK_CHAMFER, bushing_room, pin, ridge, screw_hole
 from hub75_panel import BAY_RADIUS, PIN_X, PIN_Z, RIB_X, RIB_Z, SCREW_X
 
 END_RADIUS = 6  # the round corners at the end of an arm
@@ -122,6 +122,7 @@ class CenterCoupler:
         cross = drawing.extrude(-self.base - self.guide)
         # The sharp corners that are left are the four between the two rectangles.
         body = cross.fillet(inner_radius, Edges.along())
+        body = body.chamfer(BACK_CHAMFER, Edges.around(cross.bottom))
 
         ribs = self._ribs(reach)
         # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
