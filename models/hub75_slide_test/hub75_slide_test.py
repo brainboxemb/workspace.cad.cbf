@@ -21,17 +21,17 @@ title: HUB75 tube clamp, test piece for the slide
 source: made here, with the slide of `tube_clamp.py`
 expected:
   solids: 2
-  volume: 5477.3883
+  volume: 5484.4510
   minimum: [-6, -43, -6]
   maximum: [40, 41, 6]
   reason: >-
     By hand: the block of 12 x 84 x 6, minus the outlines of the five grooves over 12
-    and 15 dots of 0.5 deep, 3816.588. The rail with its plate is 1660.800.
+    and 15 dots of 0.5 deep, 3823.513. The rail with its plate is 1660.938.
 """
 
 from cbf import Anchor, Box, Component, Cylinder, Linear
 from cbf.helpers import half
-from tube_clamp import clamp_slide, receiver_dovetail
+from tube_clamp import CLEARANCE, clamp_slide, receiver_dovetail
 
 LENGTH = 12
 PITCH = 16  # from groove to groove
@@ -42,6 +42,8 @@ DOT_X, DOT_PITCH = -4, 2
 def grooved(clearance, dots):
     """What to cut away for one groove, and for the dots in front of it."""
     groove = receiver_dovetail(clearance).groove(LENGTH + 2)
+    # As in a coupler: the edges are a little lower than the plate of the clamp.
+    groove = groove.move(z=CLEARANCE)
     dot = Cylinder(d=1.2, h=1, anchor=Anchor.CENTER).at(x=DOT_X, y=-half(PITCH))
     return groove + dot.pattern(Linear(dots, x=DOT_PITCH))
 

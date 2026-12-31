@@ -14,13 +14,13 @@ title: HUB75 tube clamp for the tube receiver
 source: "`hub75_tube_clamp`, variant Male, in the CBPF catalog, with a stronger slide"
 expected:
   solids: 1
-  volume: 1292.2004
+  volume: 1292.3106
   minimum: [-6, -0.8, 2]
   maximum: [6, 13.60122, 18]
   reason: >-
     By hand: three quarters of a ring with two round ends, 693.664, without what is
     behind the plate, 41.468. The plate is 192.000, of which 95.228 lies in the ring.
-    The neck is 30.720 and the rail 529.920. The notch takes 17.408.
+    The rail with its round corners is 560.750. The notch takes 17.408.
 """
 
 from math import sqrt
@@ -39,13 +39,12 @@ from tube_clamp import (
     CLAMP_BOTTOM,
     CLAMP_TOP,
     CLAMP_WIDTH,
-    CLEARANCE,
-    EDGE_FRONT,
     FINGER_GAP,
     FINGER_WIDTH,
     NUB_BOTTOM,
     NUB_FRONT,
     NUB_TOP,
+    SLIDE_FRONT,
     TUBE,
     TUBE_Y,
     TUBE_Z,
@@ -69,10 +68,10 @@ class TubeClamp:
     def build(self):
         ring = self._ring()
         # The edges of the coupler come behind the ring, so there it stops.
-        ring = ring.split(Plane.XZ.offset(-EDGE_FRONT - CLEARANCE)).negative
+        ring = ring.split(Plane.XZ.offset(-SLIDE_FRONT)).negative
         # The slide is behind the ring, with the wide side of its rail to the coupler.
         slide = clamp_slide(CLAMP_TOP - CLAMP_BOTTOM, BACK).rotate(x=90, y=90)
-        slide = slide.at(y=EDGE_FRONT, z=midpoint(CLAMP_BOTTOM, CLAMP_TOP))
+        slide = slide.at(y=SLIDE_FRONT, z=midpoint(CLAMP_BOTTOM, CLAMP_TOP))
         return ring + slide - self._notch()
 
     # --- The parts -------------------------------------------------------------------

@@ -80,6 +80,7 @@ def tube_rail():
 CLEARANCE = 0.2  # the room that the clamp needs to slide, at every wall
 RECEIVER_FLOOR = -1
 EDGE_FRONT = 2.3  # of the edges that hold the clamp
+SLIDE_FRONT = EDGE_FRONT + CLEARANCE  # here the rail stands on the clamp
 
 
 def receiver_dovetail(clearance):
@@ -87,21 +88,21 @@ def receiver_dovetail(clearance):
 
     The rail is as wide as the ring of the clamp, and not wider, because the clamp is
     printed on its side. So the edges that hold it are behind the ring.
+
+    Every corner is round, because a sharp inner corner is where a part breaks. The
+    `Dovetail` gives the groove a larger radius where that is needed for the clearance.
     """
     return Dovetail(
         width=CLAMP_WIDTH,
-        height=EDGE_FRONT - RECEIVER_FLOOR - CLEARANCE,
+        height=SLIDE_FRONT - RECEIVER_FLOOR - CLEARANCE,
         clearance=clearance,
         lip=0.8,
-        neck=1.1,
+        neck=1.3,
+        radius=0.3,
     )
 
 
 RECEIVER_DOVETAIL = receiver_dovetail(CLEARANCE)
-# How much wider the rail is than its neck, at each side. The sides are at 45 degrees.
-RECEIVER_SIDE = (
-    RECEIVER_DOVETAIL.height - RECEIVER_DOVETAIL.lip - RECEIVER_DOVETAIL.neck
-)
 
 # The finger stands in the back of the coupler, and only its foot is fixed.
 FINGER_WIDTH, FINGER_THICKNESS = 6, 1.2
@@ -116,28 +117,25 @@ def clamp_slide(length, back):
     Seen from the end. The edges of the receiver (e) go between the rail and the plate:
 
         Z
-        |     ___________
-        |    |_         _|      the rail, with its wide side up
-        |      \       /
-        |   eeee|     |eeee     Z = 0: the front of the edges
-        |     __|     |__       CLEARANCE lower: the plate
-        |    |___________|      as wide as the rail
+        |     .---------.
+        |     '-.     .-'      the rail, with its wide side up
+        |    eee \   / eee
+        |    eee|     |eee
+        |    .--'     '--.     Z = 0: the plate, as wide as the rail
+        |    '-----------'
         +-------------------- Y
 
     Printed on its side, the rail and the plate both lie on the bed. Between them it
-    only has to bridge the slot for an edge, of 1.3 mm.
+    only has to bridge the slot for an edge.
     """
-    rail = RECEIVER_DOVETAIL.rail(length)
-    neck = CLAMP_WIDTH - 2 * RECEIVER_SIDE
-    neck = Box(length, neck, CLEARANCE, anchor=Anchor.TOP)
     plate = Box(length, CLAMP_WIDTH, back, anchor=Anchor.TOP)
-    return rail + neck + plate.at(z=-CLEARANCE)
+    return plate + RECEIVER_DOVETAIL.rail(length)
 
 
 def receiver_groove():
     """What to cut out of the coupler for the slide. It is open at the top."""
     groove = RECEIVER_DOVETAIL.groove(ROOM_TOP - ROOM_BOTTOM)
-    return _upright(groove).at(y=EDGE_FRONT, z=midpoint(ROOM_BOTTOM, ROOM_TOP))
+    return _upright(groove).at(y=SLIDE_FRONT, z=midpoint(ROOM_BOTTOM, ROOM_TOP))
 
 
 def finger_room(base):
