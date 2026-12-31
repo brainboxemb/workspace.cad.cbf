@@ -31,3 +31,19 @@ SCREW_TUBE_HEIGHT = 0.9
 ROOM = 0.45  # free space around the bushings and the tubes
 
 SEAM = 2.8  # the space between two panels
+
+# At the edge of the display, Z = 0 is the outside of the panels, and they are at -Z.
+# The rib along the edge lies a little inside, and the screws and bushings below it:
+#
+#     Z
+#     |
+#     +------------------- X   outside of the panel
+#     |-------------------     EDGE_RIB_TOP
+#     |   O       rib          EDGE_SCREW_Z
+#     |        .----------     EDGE_RIB_BOTTOM
+#     |  rib  |
+#     |       |     bay        the bushing is PIN_Z below the screw
+#
+EDGE_RIB_TOP = -1.395
+EDGE_RIB_BOTTOM = -10.8852578125
+EDGE_SCREW_Z = -8

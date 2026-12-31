@@ -1,7 +1,7 @@
 """The marks on the back of a coupler: a ruler, and holes to measure from.
 
-Both lie along the arms of the coupler. Each function is for the arm to the right or the
-arm up, and the coupler repeats what it gives for its other arms.
+Both lie along the arms of the coupler. Each function is for one arm, and
+the coupler repeats what it gives for its other arms.
 """
 
 from cbf import Axis, Linear, Outline, Plane, Rectangle, Sketch, cadmath
@@ -36,6 +36,12 @@ def lines_up(line, first, length):
     """Draw a row of lines on the arm up, just as `lines_to_the_right`."""
     start = Rectangle(line, LINE_WIDTH).at(y=first)
     return start.pattern(Linear(_lines_along(first, length), y=PITCH))
+
+
+def lines_down(line, first, length):
+    """Draw a row of lines on the arm down, just as `lines_to_the_right`."""
+    start = Rectangle(line, LINE_WIDTH).at(y=-first)
+    return start.pattern(Linear(_lines_along(first, length), y=-PITCH))
 
 
 def _lines_along(first, length):
