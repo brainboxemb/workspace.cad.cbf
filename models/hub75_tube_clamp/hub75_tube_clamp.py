@@ -2,20 +2,25 @@
 
 It snaps around the tube, and slides from above into a coupler of the kind Tube receiver
 until it clicks. To take it off, bend the finger in the back of the coupler away. The
-slide and the click are in `tube_clamp.py`, with those of the coupler.
+slide and the click are in `tube_clamp.py`, with those of the coupler. The slide is a
+`Dovetail` of CBF, which also makes the groove in the coupler.
+
+Print it on its side, without support. The ring and the slide are equally wide, so both
+lie flat on the bed. Then the layers go around the ring, and it does not split when it
+bends open.
 
 ---
 title: HUB75 tube clamp for the tube receiver
 source: "`hub75_tube_clamp`, variant Male, in the CBPF catalog, with a stronger slide"
 expected:
   solids: 1
-  volume: 1427.9676
-  minimum: [-7.5, -0.8, 2]
-  maximum: [7.5, 13.60122, 18]
+  volume: 1292.2004
+  minimum: [-6, -0.8, 2]
+  maximum: [6, 13.60122, 18]
   reason: >-
-    By hand: three quarters of a ring with two round ends, 693.664, and the rail,
-    861.600. The part of the ring that lies in the rail takes 109.888, and the notch
-    17.408.
+    By hand: three quarters of a ring with two round ends, 693.664, without what is
+    behind the plate, 41.468. The plate is 192.000, of which 95.228 lies in the ring.
+    The neck is 30.720 and the rail 529.920. The notch takes 17.408.
 """
 
 from math import sqrt
@@ -34,19 +39,21 @@ from tube_clamp import (
     CLAMP_BOTTOM,
     CLAMP_TOP,
     CLAMP_WIDTH,
+    CLEARANCE,
+    EDGE_FRONT,
     FINGER_GAP,
     FINGER_WIDTH,
     NUB_BOTTOM,
     NUB_FRONT,
     NUB_TOP,
-    RECEIVER,
     TUBE,
     TUBE_Y,
     TUBE_Z,
-    WALL_FRONT,
+    clamp_slide,
 )
 
 RING_WALL = 2
+BACK = 1  # thickness of the plate between the ring and the slide
 NOTCH_ROOM = 0.2  # around the nub of the finger
 
 
@@ -54,18 +61,19 @@ NOTCH_ROOM = 0.2  # around the nub of the finger
 class TubeClamp:
     """A ring that is open at the front, with the rail of the slide behind it.
 
-    It is drawn where it sits in a coupler, with the middle of its rail on X = 0.
+    It is drawn where it sits in a coupler, with the middle of its slide on X = 0.
     """
 
     grip = Parameter(0.4)  # how much smaller the ring is than the tube
 
     def build(self):
         ring = self._ring()
-        length = CLAMP_TOP - CLAMP_BOTTOM
-        # The rail hangs from the ring, with its wide side to the coupler.
-        rail = RECEIVER.rail(length).rotate(x=90, y=90)
-        rail = rail.at(y=WALL_FRONT, z=midpoint(CLAMP_BOTTOM, CLAMP_TOP))
-        return ring + rail - self._notch()
+        # The edges of the coupler come behind the ring, so there it stops.
+        ring = ring.split(Plane.XZ.offset(-EDGE_FRONT - CLEARANCE)).negative
+        # The slide is behind the ring, with the wide side of its rail to the coupler.
+        slide = clamp_slide(CLAMP_TOP - CLAMP_BOTTOM, BACK).rotate(x=90, y=90)
+        slide = slide.at(y=EDGE_FRONT, z=midpoint(CLAMP_BOTTOM, CLAMP_TOP))
+        return ring + slide - self._notch()
 
     # --- The parts -------------------------------------------------------------------
 

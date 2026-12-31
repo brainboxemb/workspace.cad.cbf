@@ -67,6 +67,7 @@ from hub75_panel import (
     SCREW_X,
 )
 from tube_clamp import (
+    EDGE_FRONT,
     FLOOR,
     WALL_FRONT,
     clamp_room,
@@ -210,9 +211,9 @@ class EdgeCoupler:
             rail = tube_rail().move(x=-CLAMP_X)
             return body - room.pattern(BOTH_CLAMPS) + rail.pattern(BOTH_CLAMPS)
 
-        # The groove is wider than the room for the other clamp, and so is the wall.
+        # The wall is wider, because its edges have to hold the clamp.
         body = body + self._wall(top, inside=3.2, outside=2, foot_radius=2.5)
-        room = clamp_room(self.guide, WALL_FRONT).move(x=-CLAMP_X)
+        room = clamp_room(self.guide, EDGE_FRONT).move(x=-CLAMP_X)
         groove = receiver_groove().move(x=-CLAMP_X)
         body = body - room.pattern(BOTH_CLAMPS) - groove.pattern(BOTH_CLAMPS)
         # The click.

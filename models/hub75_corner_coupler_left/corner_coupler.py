@@ -69,8 +69,8 @@ from hub75_panel import (
     SEAM,
 )
 from tube_clamp import (
+    EDGE_FRONT,
     FLOOR,
-    WALL_FRONT,
     clamp_room,
     finger_nub,
     finger_room,
@@ -214,7 +214,7 @@ class CornerCoupler:
         if self.tube == "rail":
             body = body - clamp_room(self.guide, FLOOR).move(x=CLAMP_X)
             return body + tube_rail().move(x=CLAMP_X)
-        body = body - clamp_room(self.guide, WALL_FRONT).move(x=CLAMP_X)
+        body = body - clamp_room(self.guide, EDGE_FRONT).move(x=CLAMP_X)
         body = body - receiver_groove().move(x=CLAMP_X)
         # The click.
         body = body - finger_room(self.base).move(x=CLAMP_X)

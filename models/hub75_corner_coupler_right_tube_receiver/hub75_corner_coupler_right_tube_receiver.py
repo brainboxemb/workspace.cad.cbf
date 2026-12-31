@@ -17,13 +17,13 @@ source: >-
   the CBPF catalog
 expected:
   solids: 1
-  volume: 10709.4420
+  volume: 10878.2930
   minimum: [-40, -3, -40]
   maximum: [19.5, 6, 19.5]
   reason: >-
     By hand, for Medium. The version of before had 11043.5690, which was calculated from
     the verification of the CBPF catalog. Its groove is filled again, 823.744 more, and
-    the new groove with the room for the finger takes 1174.223. The nub is 16.320, and a
+    the new groove with the room for the finger takes 1005.372. The nub is 16.320, and a
     line of the ruler of which a slit takes the end 0.032.
 """
 

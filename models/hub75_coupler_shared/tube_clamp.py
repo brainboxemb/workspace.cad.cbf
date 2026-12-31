@@ -10,16 +10,19 @@ Both seen from above, with the panel at the top. The clamp comes toward you:
 
         Y       tube rail                      tube receiver
         |
-        |     #   _______   #               ##           ##   WALL_FRONT
-        |     #   \_   _/   #               ##           ##
-        |     #     | |     #               #/           \#
-        |     #_____|_|_____#   FLOOR       |__  _____  __|   RECEIVER_FLOOR
-        |     ###############               ###  finger ###
-        |     ###############               ###  #####  ###   the back
+        |     #   _______   #               #             #   WALL_FRONT
+        |     #   \_   _/   #               ###         ###   EDGE_FRONT
+        |     #     | |     #               ##/         \##
+        |     #_____|_|_____#   FLOOR       #_  _______  _#   RECEIVER_FLOOR
+        |     ###############               ##  finger   ##
+        |     ###############               ##  #######  ##   the back
         +---------------------------- X
 
 The tube receiver has a click: a finger in the back, with a nub that falls into the
 clamp. The tube rail has none yet.
+
+Both slides are a `Dovetail` of CBF: `RAIL_DOVETAIL` and `RECEIVER_DOVETAIL`. It makes
+the rail and the groove from the same sizes, so that the two always fit.
 
 The tube lies along X, in front of the outside of the panels. These sizes belong to the
 clamps and the tube. They are for couplers in the size Medium.
@@ -55,7 +58,7 @@ ROOM_TOP = 20  # past the end of every coupler
 FLOOR = -0.55
 RAIL_BOTTOM, RAIL_TOP = 2, 16.75
 # The sides are steeper than 45 degrees: 1 up, 0.85 aside.
-RAIL = Dovetail(
+RAIL_DOVETAIL = Dovetail(
     width=6.6,
     height=1.7,
     clearance=0.2,
@@ -68,7 +71,7 @@ RAIL_LEAD = 0.18  # the top is this much smaller, so that it finds the groove
 
 def tube_rail():
     """The rail that stands on the floor of the room, in the middle on X."""
-    rail = RAIL.rail(RAIL_TOP - RAIL_BOTTOM, lead=RAIL_LEAD)
+    rail = RAIL_DOVETAIL.rail(RAIL_TOP - RAIL_BOTTOM, lead=RAIL_LEAD)
     return _upright(rail).at(y=FLOOR, z=midpoint(RAIL_BOTTOM, RAIL_TOP))
 
 
@@ -76,24 +79,29 @@ def tube_rail():
 
 CLEARANCE = 0.2  # the room that the clamp needs to slide, at every wall
 RECEIVER_FLOOR = -1
+EDGE_FRONT = 2.3  # of the edges that hold the clamp
 
 
-def receiver_slide(clearance):
+def receiver_dovetail(clearance):
     """The slide of the clamp and the receiver. Only the groove has the clearance.
 
-    The rail of the clamp hangs from WALL_FRONT, and the groove goes down to
-    RECEIVER_FLOOR. So the edges that hold the clamp are as thick as the walls allow.
+    The rail is as wide as the ring of the clamp, and not wider, because the clamp is
+    printed on its side. So the edges that hold it are behind the ring.
     """
     return Dovetail(
-        width=15,
-        height=WALL_FRONT - RECEIVER_FLOOR - CLEARANCE,
+        width=CLAMP_WIDTH,
+        height=EDGE_FRONT - RECEIVER_FLOOR - CLEARANCE,
         clearance=clearance,
-        lip=1,
-        neck=1.55,
+        lip=0.8,
+        neck=1.1,
     )
 
 
-RECEIVER = receiver_slide(CLEARANCE)
+RECEIVER_DOVETAIL = receiver_dovetail(CLEARANCE)
+# How much wider the rail is than its neck, at each side. The sides are at 45 degrees.
+RECEIVER_SIDE = (
+    RECEIVER_DOVETAIL.height - RECEIVER_DOVETAIL.lip - RECEIVER_DOVETAIL.neck
+)
 
 # The finger stands in the back of the coupler, and only its foot is fixed.
 FINGER_WIDTH, FINGER_THICKNESS = 6, 1.2
@@ -102,10 +110,34 @@ NUB_BOTTOM, NUB_TOP = 14, 16.8
 NUB_FRONT = -0.2  # it goes 0.6 into the clamp, which begins at -0.8
 
 
+def clamp_slide(length, back):
+    r"""The rail of a clamp, on a plate of `back` thick. It lies along X, rail up.
+
+    Seen from the end. The edges of the receiver (e) go between the rail and the plate:
+
+        Z
+        |     ___________
+        |    |_         _|      the rail, with its wide side up
+        |      \       /
+        |   eeee|     |eeee     Z = 0: the front of the edges
+        |     __|     |__       CLEARANCE lower: the plate
+        |    |___________|      as wide as the rail
+        +-------------------- Y
+
+    Printed on its side, the rail and the plate both lie on the bed. Between them it
+    only has to bridge the slot for an edge, of 1.3 mm.
+    """
+    rail = RECEIVER_DOVETAIL.rail(length)
+    neck = CLAMP_WIDTH - 2 * RECEIVER_SIDE
+    neck = Box(length, neck, CLEARANCE, anchor=Anchor.TOP)
+    plate = Box(length, CLAMP_WIDTH, back, anchor=Anchor.TOP)
+    return rail + neck + plate.at(z=-CLEARANCE)
+
+
 def receiver_groove():
     """What to cut out of the coupler for the slide. It is open at the top."""
-    groove = RECEIVER.groove(ROOM_TOP - ROOM_BOTTOM)
-    return _upright(groove).at(y=WALL_FRONT, z=midpoint(ROOM_BOTTOM, ROOM_TOP))
+    groove = RECEIVER_DOVETAIL.groove(ROOM_TOP - ROOM_BOTTOM)
+    return _upright(groove).at(y=EDGE_FRONT, z=midpoint(ROOM_BOTTOM, ROOM_TOP))
 
 
 def finger_room(base):
@@ -113,10 +145,10 @@ def finger_room(base):
     front = FINGER_THICKNESS - base
     return Box(
         FINGER_WIDTH + 2 * FINGER_GAP,
-        WALL_FRONT - front,
+        EDGE_FRONT - front,
         ROOM_TOP - ROOM_BOTTOM,
         anchor=Anchor.BOTTOM,
-    ).at(y=midpoint(front, WALL_FRONT), z=ROOM_BOTTOM)
+    ).at(y=midpoint(front, EDGE_FRONT), z=ROOM_BOTTOM)
 
 
 def finger_slits(base):
