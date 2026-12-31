@@ -12,6 +12,9 @@ from math import acos, atan2, cos, hypot, pi, sin, sqrt, tan
 
 STEPS = 200000
 TURN = tan(pi / 8)
+# What the chamfers at the ends of the rail take, from `rail_ends` in the calculation of
+# the clamp.
+RAIL_ENDS = 0.8457
 
 FRONT = 3.25  # the front of the arm of the coupler of CBPF
 GUIDE = 6  # the front of the guides, and now of the wall
@@ -90,7 +93,8 @@ def test_piece():
     dots = 15 * pi * 0.6**2 * 0.5
     round_corners = 2 * (TURN - pi / 8) * (0.25 - 0.09)
     rail = 12 * 3.3 - 2 * (1.2 * 1.3 + 0.72) + round_corners
-    return 12 * (84 * 6 - grooves) - dots + 20 * (rail + 12 * 4 - 0.2**2)
+    rail = 20 * (rail + 12 * 4 - 0.2**2) - RAIL_ENDS
+    return 12 * (84 * 6 - grooves) - dots + rail
 
 
 # --- The corner coupler ---------------------------------------------------------------

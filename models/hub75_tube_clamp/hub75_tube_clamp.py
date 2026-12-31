@@ -17,7 +17,7 @@ title: HUB75 tube clamp for the tube receiver
 source: "`hub75_tube_clamp`, variant Male, in the CBPF catalog, with a stronger slide"
 expected:
   solids: 1
-  volume: 1013.4721
+  volume: 1011.5823
   minimum: [-6, -0.8, 2]
   maximum: [6, 11.47434, 18]
   reason: >-
@@ -69,7 +69,7 @@ class TubeClamp:
     grip = Parameter(0.4)  # how much narrower than the tube the ring is printed
     mouth = Parameter(8.5)  # the opening through which the tube goes in, as printed
     wall = Parameter(1.2)  # thickness of the ring
-    chamfer = Parameter(0.3)  # at both ends of the ring, for the bed and the tube
+    chamfer = Parameter(0.3)  # around the ring and the plate, for the bed and the tube
     root = Parameter(0.5)  # the round corner between an arm and the plate
     on_tube = False  # drawn as it sits around the tube, for an assembly
 
@@ -83,12 +83,14 @@ class TubeClamp:
         body = ring + slide - self._notch()
         # Round where the arms stand on the plate, because there they bend the most.
         body = body.fillet(self.root, Edges.between(slide.plate_face, ring.side))
-        # Around both ends, and on along the plate. One end lies on the bed. A chamfer
-        # needs no support there, and a fillet does.
+        # Around both ends of the ring, on along the plate, and over its top and bottom.
+        # One end of the ring lies on the bed. A chamfer needs no support there, and a
+        # fillet does.
         return body.chamfer(
             self.chamfer,
             Edges.between(ring.top, ring.side),
             Edges.between(ring.bottom, ring.side),
+            *slide.plate_ends,
             tangent_chain=True,
         )
 

@@ -21,6 +21,6 @@ it.
 | | |
 | --- | --- |
 | [Corner coupler](../hub75_corner_coupler_left_tube_receiver/design.md) | 10891.005 |
-| [Clamp](../hub75_tube_clamp/design.md), on the tube | 995.078 |
+| [Clamp](../hub75_tube_clamp/design.md), on the tube | 993.189 |
 | Tube of 100, 25 x pi x 100 | 7853.982 |
-| **Together** | **19740.065** |
+| **Together** | **19738.176** |

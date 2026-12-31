@@ -21,7 +21,7 @@ title: HUB75 tube clamp, test piece for the slide
 source: made here, with the slide of `tube_clamp.py`
 expected:
   solids: 2
-  volume: 5483.6510
+  volume: 5482.8053
   minimum: [-6, -43, -6]
   maximum: [40, 41, 6]
   reason: >-

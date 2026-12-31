@@ -13,6 +13,7 @@ WIDTH = 12  # of the clamp, along the tube
 HEIGHT = 16  # of the slide
 PLATE = 1  # thickness of the plate behind the ring
 PLATE_CHAMFER = 0.2  # beside the edges of the coupler
+RAIL_CHAMFER = 0.2  # around both ends of the rail
 PLATE_FRONT = -5  # where the ring begins, seen from the middle of the tube
 STIFFNESS = 2000  # of PETG, in N/mm2; a print is often a little weaker
 
@@ -60,6 +61,10 @@ def volume(grip=0.4, mouth=8.5, wall=1.2, chamfer=0.3, root=0.5, on_tube=False):
     )
     chamfers = 2 * along * chamfer**2 / 2 + 2 * HEIGHT * PLATE_CHAMFER**2 / 2
 
+    # The top and the bottom of the plate. In its four corners two chamfers cross.
+    chamfers += 2 * WIDTH * chamfer**2 / 2 - 4 * chamfer**3 / 3
+    chamfers += rail_ends()
+
     # The outline of the rail: a rectangle, without the neck and the slope at both
     # sides, and with round corners of 0.3. There are two inner and two outer corners
     # of 45 degrees, and two square ones.
@@ -69,6 +74,26 @@ def volume(grip=0.4, mouth=8.5, wall=1.2, chamfer=0.3, root=0.5, on_tube=False):
     notch = 6.8 * 0.8 * 3.2  # what the nub of the finger needs in the rail
     front = WIDTH * (ring + 2 * corner + PLATE * HEIGHT)
     return front - chamfers + rail * HEIGHT - notch
+
+
+def rail_ends(chamfer=RAIL_CHAMFER):
+    """Return what the chamfers around both ends of the rail take away.
+
+    They go along the outline, from the middle of the wide side to the plate.
+    """
+    turn = tan(pi / 8)  # a round corner of 45 degrees takes this much of both sides
+    straight = (
+        (WIDTH / 2 - 0.3)  # half the wide side
+        + (0.8 - 0.3 - 0.3 * turn)  # the lip
+        + (1.2 * sqrt(2) - 0.3 * turn - 0.5 * turn)  # the slope
+        + (1.3 - 0.5 * turn - 0.3)  # the neck
+        + (1.2 - 0.3 - PLATE_CHAMFER)  # the back of the plate
+    )
+    outer = (pi / 2 + pi / 4) * (0.3 - chamfer / 3)
+    inner = pi / 4 * (0.5 + chamfer / 3) + pi / 2 * (0.3 + chamfer / 3)
+    # The last term is the end, against the chamfer of the plate.
+    half_end = (straight + outer + inner) * chamfer**2 / 2 + chamfer**3 / 6
+    return 4 * half_end
 
 
 def snap(grip=0.4, mouth=8.5, wall=1.2, root=0.5, steps=6000):

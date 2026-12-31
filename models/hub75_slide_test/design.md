@@ -11,5 +11,6 @@ It answers one question: how much room does the slide need on your printer? All 
 ## Volume
 
 Block: 12 x (84 x 6 - the outlines of the five grooves) - 15 dots of 1.2 wide and 0.5 deep. Rail: 20
-long, with the outline of the rail of the clamp and a plate of 12 x 4 with two chamfers of 0.2. Together **5483.651**, from
+long, with the outline of the rail of the clamp and a plate of 12 x 4 with two chamfers of 0.2. The
+chamfers around both ends of the rail take off 0.846. Together **5482.805**, from
 [`tube_receiver_calculation.py`](../hub75_coupler_shared/tube_receiver_calculation.py).

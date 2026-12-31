@@ -21,6 +21,6 @@ it.
 | | |
 | --- | --- |
 | [Edge coupler](../hub75_edge_coupler_tube_receiver/design.md) | 15119.208 |
-| Two [clamps](../hub75_tube_clamp/design.md), on the tube | 1990.157 |
+| Two [clamps](../hub75_tube_clamp/design.md), on the tube | 1986.377 |
 | Tube of 140, 25 x pi x 140 | 10995.574 |
-| **Together** | **28104.939** |
+| **Together** | **28101.160** |

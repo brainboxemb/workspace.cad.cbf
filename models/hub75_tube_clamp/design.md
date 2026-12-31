@@ -10,7 +10,7 @@ with plain Python. Nothing here was measured on a print yet.
 | `grip` | 0.4 | how much narrower than the tube the ring is printed: the preload |
 | `mouth` | 8.5 | the opening through which the tube goes in |
 | `wall` | 1.2 | thickness of the ring, three lines of a nozzle of 0.4 |
-| `chamfer` | 0.3 | sloped edge at both ends of the ring, and on along the plate |
+| `chamfer` | 0.3 | sloped edge around the ring, and around the front of the plate |
 | `root` | 0.5 | round corner where an arm stands on the plate |
 
 `on_tube=True` draws the clamp as it sits around the tube, for an assembly. The ring is just as
@@ -23,6 +23,9 @@ long, but around a circle of 10. Print it with `on_tube=False`.
 - **A chamfer and not a fillet** at the ends of the ring. One end lies on the bed. There a fillet
   begins almost flat and hangs over, and a chamfer of 45 degrees does not. It also takes away the
   edge that the first layer pushes out, which would scratch the tube.
+- **The top and the bottom of the rail have a chamfer too**, of 0.2 around the whole end. So it finds
+  the groove, and pushes the nub of the finger aside more easily. It is less than the round corners of
+  the rail, which are 0.3.
 - **The ends of the mouth are round**, as thick as the ring, so that they slide over the tube.
 - **The corner between an arm and the plate is round**, because there the arm bends the most. A larger
   corner makes the arm shorter, so it stretches more. With `root` 0.8 it is 3.1 % and not 2.8 %.
@@ -51,8 +54,8 @@ On the tube a stretch of 0.40 % stays. The ring goes 232 degrees around the tube
 
 | | Calculated |
 | --- | --- |
-| As printed | 1013.472 |
-| On the tube | 995.078 |
+| As printed | 1011.582 |
+| On the tube | 993.189 |
 
 It is the outline from the side, times the width of 12. Then come the rail, 16 times its outline of
 35.047, and off go the chamfers and the notch for the click. On the tube the ring is as long, but

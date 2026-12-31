@@ -79,6 +79,7 @@ def tube_rail():
 CLEARANCE = 0.2  # the room that the clamp needs to slide, at every wall
 RECEIVER_FLOOR = -1
 PLATE_CHAMFER = 0.2  # of the plate behind the rail, beside the edges that hold it
+RAIL_CHAMFER = 0.2  # of both ends of the rail, less than its round corners of 0.3
 EDGE_FRONT = 2.3  # of the edges that hold the clamp
 SLIDE_FRONT = EDGE_FRONT + CLEARANCE  # here the rail stands on the clamp
 
@@ -130,6 +131,8 @@ class ClampSlide(Solid):
 
     Printed on its side, the rail and the plate both lie on the bed. Between them it
     only has to bridge the slot for an edge.
+
+    Both ends of the rail have a chamfer, so that it finds the groove.
     """
 
     length = CLAMP_TOP - CLAMP_BOTTOM
@@ -143,7 +146,19 @@ class ClampSlide(Solid):
             Edges.between(plate.top, plate.front),
             Edges.between(plate.top, plate.back),
         )
-        return plate + RECEIVER_DOVETAIL.rail(self.length)
+        # The front edge at both ends. The clamp gives it a chamfer, as its ring has.
+        self.plate_ends = [
+            Edges.between(plate.bottom, plate.left),
+            Edges.between(plate.bottom, plate.right),
+        ]
+        rail = RECEIVER_DOVETAIL.rail(self.length)
+        # Every corner of the rail is round, so this goes around the whole end of it.
+        return (plate + rail).chamfer(
+            RAIL_CHAMFER,
+            Edges.between(rail.top, rail.left),
+            Edges.between(rail.top, rail.right),
+            tangent_chain=True,
+        )
 
 
 def receiver_groove():
