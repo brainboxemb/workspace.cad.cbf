@@ -3,20 +3,16 @@
 It holds the corner of one panel. You choose the size in the CAD program. The shape is
 in `corner_coupler.py` of the left one, and this is its mirror image.
 
-There are three kinds of corner coupler, each for the left and the right. This is the
-first one:
+There are three kinds of corner coupler, each for the left and the right:
 
-    Standard        with a ruler and measuring holes on the back: this model
-    Tube rail       with a rail, on which a loose tube clamp slides: not made yet
-    Tube receiver   with a groove, into which a tube clamp slides: not made yet
+    Standard        with nothing to hold a tube: this model
+    Tube rail       with a rail, on which a loose tube clamp slides
+    Tube receiver   with a groove, into which a tube clamp slides
 
 ---
 title: HUB75 corner coupler right, standard
 source: >-
   `hub75_frame_coupler`, variant Corner right with its rear pattern, in the CBPF catalog
-not_here_yet:
-  - "Tube rail: a rail on the back, on which a loose tube clamp slides."
-  - "Tube receiver: a groove on the back, into which a tube clamp slides."
 expected:
   solids: 1
   volume: 12629.0280

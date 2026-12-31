@@ -1,7 +1,8 @@
 """The coupler at a corner of a display, where one HUB75 panel has its corner.
 
-It is screwed on the back of the panel. This is the standard one, with a ruler and
-measuring holes on the back. It has nothing to hold a tube of the frame.
+It is screwed on the back of the panel. On the back are a ruler and measuring holes. The
+standard one has nothing to hold a tube of the frame. With `tube` there is a place for
+a tube clamp in the arm up.
 
 How it lies: the panel touches the plane Y = 0, with X to the right and Z up. The left
 coupler is drawn, and the right one is its mirror image. X = 0 and Z = 0 are the outside
@@ -24,7 +25,8 @@ panel is at +Y.
                                               base
 
 The sizes of the panel, the screw hole and pin, and the marks on the back are in
-`hub75_coupler_shared/`. The other couplers need them too.
+`hub75_coupler_shared/`. The other couplers need them too. So is what holds a clamp, in
+`tube_clamp.py`.
 """
 
 from cbf import (
@@ -66,10 +68,18 @@ from hub75_panel import (
     SCREW_X,
     SEAM,
 )
+from tube_clamp import (
+    clamp_room,
+    receiver_foot,
+    receiver_groove,
+    tube_rail,
+    tube_room,
+)
 
 OUTSIDE = 19.5  # length of the two short arms, which stick out of the display
 END_RADIUS = 6  # the round corners at the end of an arm
 BUSHING_Z = EDGE_SCREW_Z - PIN_Z
+CLAMP_X = 7  # the middle of the arm up
 
 
 @component(name="Corner coupler", color="#b80d0a")
@@ -87,6 +97,7 @@ class CornerCoupler:
     screw = Parameter(3.4)  # hole for an M3 screw
     right = False  # the mirror image, for the other corner
     marks = True  # the ruler and the measuring holes on the back
+    tube = None  # "rail" or "receiver", to hold a tube clamp; only for Medium
 
     def build(self):
         # Sizes that follow from the others.
@@ -104,6 +115,8 @@ class CornerCoupler:
         screw = screw_hole(self.base, self.screw)
         body = body - screw.at(x=SCREW_X, z=EDGE_SCREW_Z)
         body = body + pin().at(x=PIN_X, z=BUSHING_Z)
+        if self.tube:
+            body = self._hold_clamp(body)
         if self.marks:
             body = body - self._ruler(reach)
             beside, down = self._measuring_holes(
@@ -179,6 +192,26 @@ class CornerCoupler:
         """
         room = bushing_room(self.guide + 1).at(x=PIN_X, z=BUSHING_Z)
         return room.split(Plane.YZ.offset(rib_left)).positive
+
+    def _hold_clamp(self, body):
+        """Make the place for a clamp in the arm up, and room for the tube.
+
+        Seen from the right. The tube lies along X, in a round notch of the arm:
+
+            Z
+            .------.
+            |     .'          the clamp slides down between two walls,
+            |    (    O       and holds the tube O
+            |     `.
+            |      |          here the guide around the panel begins
+            +------'---- Y
+        """
+        body = body - tube_room(2 * self.size)
+        body = body - clamp_room(self.guide).move(x=CLAMP_X)
+        if self.tube == "rail":
+            return body + tube_rail().move(x=CLAMP_X)
+        body = body + receiver_foot().move(x=CLAMP_X)
+        return body - receiver_groove().move(x=CLAMP_X)
 
     def _ribs(self, reach, rib_left, rib_right, rib_top, rib_bottom):
         """What the ribs of the panel need. Beside it, the guides (#) are left.
