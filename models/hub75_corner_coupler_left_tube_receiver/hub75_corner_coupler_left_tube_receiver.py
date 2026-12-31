@@ -2,7 +2,7 @@
 
 It holds the corner of one panel, and hangs on a tube of the frame.
 The shape is in `corner_coupler.py`, and the groove in `tube_clamp.py`.
-There is one size, Medium, because the clamp and the tube have one size.
+There are three sizes. The clamp and the tube are the same in all of them.
 
 There are three kinds of corner coupler, each for the left and the right:
 
@@ -27,6 +27,18 @@ expected:
     line of the ruler of which a slit takes the end 0.032.
 """
 
+from cbf import Configuration, Configurations, Parameter
 from corner_coupler import CornerCoupler
 
-model = CornerCoupler(tube="receiver")
+size = Parameter(80)  # twice the length of a long arm
+wall = Parameter(4)  # thickness of the guides
+base = Parameter(3)  # thickness of the cross
+guide = Parameter(6)  # how far the guides go into the panel
+
+model = Configurations(
+    CornerCoupler(tube="receiver", size=size, wall=wall, base=base, guide=guide),
+    Configuration("Small", size=60, wall=2, base=2, guide=4),
+    Configuration("Medium"),
+    Configuration("Large", size=100, wall=6, base=4, guide=10),
+    active="Medium",
+)

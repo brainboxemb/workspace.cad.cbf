@@ -25,7 +25,7 @@ Both slides are a `Dovetail` of CBF: `RAIL_DOVETAIL` and `RECEIVER_DOVETAIL`. It
 the rail and the groove from the same sizes, so that the two always fit.
 
 The tube lies along X, in front of the outside of the panels. These sizes belong to the
-clamps and the tube. They are for couplers in the size Medium.
+clamps and the tube. They are the same for every size of the couplers.
 """
 
 from cbf import (
@@ -51,6 +51,7 @@ CLAMP_WIDTH, CLAMP_ROOM = 12, 12.5
 CLAMP_BOTTOM, CLAMP_TOP = 2, 18
 ROOM_BOTTOM = 1.8
 ROOM_TOP = 20  # past the end of every coupler
+ROOM_DEPTH = 15  # past the guides of every size
 
 # --- Tube rail ------------------------------------------------------------------------
 
@@ -104,7 +105,7 @@ def receiver_dovetail(clearance):
 RECEIVER_DOVETAIL = receiver_dovetail(CLEARANCE)
 
 # The finger stands in the back of the coupler, and only its foot is fixed.
-FINGER_WIDTH, FINGER_THICKNESS = 6, 1.2
+FINGER_WIDTH = 6
 FINGER_GAP = 0.8  # the slits beside it
 NUB_BOTTOM, NUB_TOP = 14, 16.8
 NUB_FRONT = -0.2  # it goes 0.6 into the clamp, which begins at -0.8
@@ -137,15 +138,20 @@ def receiver_groove():
     return _upright(groove).at(y=SLIDE_FRONT, z=midpoint(ROOM_BOTTOM, ROOM_TOP))
 
 
+def finger_thickness(base):
+    """The finger is thinner in a thin base, so that the clamp never rubs over it."""
+    return cadmath.min(1.2, base - 1.2)
+
+
 def finger_room(base):
     """What to cut away in front of the finger, so that the clamp slides past it."""
-    front = FINGER_THICKNESS - base
+    front = finger_thickness(base) - base
     return Box(
         FINGER_WIDTH + 2 * FINGER_GAP,
         EDGE_FRONT - front,
         ROOM_TOP - ROOM_BOTTOM,
-        anchor=Anchor.BOTTOM,
-    ).at(y=midpoint(front, EDGE_FRONT), z=ROOM_BOTTOM)
+        anchor=Anchor.FRONT_BOTTOM,
+    ).at(y=front, z=ROOM_BOTTOM)
 
 
 def finger_slits(base):
@@ -168,8 +174,8 @@ def finger_nub(base):
         |  1--2      NUB_BOTTOM: square, so the clamp cannot go up again
         +------- Y
     """
-    inside = FINGER_THICKNESS - base - 0.5  # a little in the finger
-    front = FINGER_THICKNESS - base
+    inside = finger_thickness(base) - base - 0.5  # a little in the finger
+    front = finger_thickness(base) - base
     with Sketch(Plane.YZ.offset(-half(FINGER_WIDTH))) as side:
         (
             Outline(inside, NUB_BOTTOM)  # 1
@@ -185,18 +191,31 @@ def finger_nub(base):
 # --- Both -----------------------------------------------------------------------------
 
 
-def clamp_room(guide, floor):
+def clamp_room(floor):
     """What to cut away for a clamp, in the middle on X, also from the guide."""
-    front = guide + 1
     return Box(
-        CLAMP_ROOM, front - floor, ROOM_TOP - ROOM_BOTTOM, anchor=Anchor.BOTTOM
-    ).at(y=midpoint(floor, front), z=ROOM_BOTTOM)
+        CLAMP_ROOM,
+        ROOM_DEPTH,
+        ROOM_TOP - ROOM_BOTTOM,
+        anchor=Anchor.FRONT_BOTTOM,
+    ).at(y=floor, z=ROOM_BOTTOM)
 
 
 def tube_room(length):
-    """What to cut away around the tube, to both sides of the middle."""
+    r"""What to cut away around the tube, to both sides of the middle.
+
+    High guides come past the middle of the tube. There the room goes straight on, so
+    that the tube can come in from the front:
+
+        Z
+        |    .-------
+        |   (    O        O: the middle of the tube
+        |    '-------
+        +------------- Y
+    """
     tube = Cylinder(d=TUBE_ROOM, h=length, axis=Axis.X, anchor=Anchor.CENTER)
-    return tube.at(y=TUBE_Y, z=TUBE_Z)
+    front = Box(length, TUBE_ROOM, TUBE_ROOM, anchor=Anchor.FRONT)
+    return (tube + front).at(y=TUBE_Y, z=TUBE_Z)
 
 
 def _upright(slide):

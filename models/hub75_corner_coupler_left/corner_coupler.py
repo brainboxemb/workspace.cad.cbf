@@ -101,7 +101,7 @@ class CornerCoupler:
     screw = Parameter(3.4)  # hole for an M3 screw
     right = False  # the mirror image, for the other corner
     marks = True  # the ruler and the measuring holes on the back
-    tube = None  # "rail" or "receiver", to hold a tube clamp; only for Medium
+    tube = None  # "rail" (only for Medium) or "receiver", to hold a tube clamp
 
     def build(self):
         # Sizes that follow from the others.
@@ -212,9 +212,9 @@ class CornerCoupler:
         """
         body = body - tube_room(2 * self.size)
         if self.tube == "rail":
-            body = body - clamp_room(self.guide, FLOOR).move(x=CLAMP_X)
+            body = body - clamp_room(FLOOR).move(x=CLAMP_X)
             return body + tube_rail().move(x=CLAMP_X)
-        body = body - clamp_room(self.guide, EDGE_FRONT).move(x=CLAMP_X)
+        body = body - clamp_room(EDGE_FRONT).move(x=CLAMP_X)
         body = body - receiver_groove().move(x=CLAMP_X)
         # The click.
         body = body - finger_room(self.base).move(x=CLAMP_X)
