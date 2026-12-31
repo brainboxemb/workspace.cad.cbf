@@ -32,6 +32,12 @@ def lines_to_the_right(line, first, length):
     return start.pattern(Linear(_lines_along(first, length), x=PITCH))
 
 
+def lines_to_the_left(line, first, length):
+    """Draw a row of lines on the arm to the left, just as `lines_to_the_right`."""
+    start = Rectangle(LINE_WIDTH, line).at(x=-first)
+    return start.pattern(Linear(_lines_along(first, length), x=-PITCH))
+
+
 def lines_up(line, first, length):
     """Draw a row of lines on the arm up, just as `lines_to_the_right`."""
     start = Rectangle(line, LINE_WIDTH).at(y=first)
