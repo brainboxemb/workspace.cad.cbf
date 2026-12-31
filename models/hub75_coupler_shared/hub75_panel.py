@@ -47,3 +47,10 @@ SEAM = 2.8  # the space between two panels
 EDGE_RIB_TOP = -1.395
 EDGE_RIB_BOTTOM = -10.8852578125
 EDGE_SCREW_Z = -8
+
+# Only the left panel has one more thing: a pin on its back, close to the seam. It is so
+# far down that only the longest couplers reach it.
+PANEL_PIN_X = -5
+PANEL_PIN_Z = -50
+PANEL_PIN_ROOM = 3.7  # diameter of the hole that the pin needs
+PANEL_PIN_PAST = 55  # from the outside of the panel to well past the pin

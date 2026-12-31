@@ -6,10 +6,23 @@ base of the coupler is behind it, at -Y. The coupler puts each one in its place.
 
 from math import sqrt
 
-from cbf import Anchor, Axis, Cylinder, Outline, Plane, Rectangle, Sketch, cadmath
+from cbf import (
+    Anchor,
+    Axis,
+    Cylinder,
+    Edges,
+    Outline,
+    Plane,
+    Rectangle,
+    Sketch,
+    cadmath,
+)
 from cbf.helpers import half
 from hub75_panel import (
     BUSHING_DIAMETER,
+    PANEL_PIN_ROOM,
+    PANEL_PIN_X,
+    PANEL_PIN_Z,
     PIN_X,
     ROOM,
     SCREW_TUBE_DIAMETER,
@@ -57,6 +70,44 @@ def screw_hole(base, screw):
             .close()
         )
     return section.revolve(Axis.Y)
+
+
+def with_panel_pin_room(ribs, base, x=PANEL_PIN_X):
+    """Add a hole for the pin on the back of the left panel to the room for its ribs.
+
+    Only a coupler of 100 is long enough to need it, and there the pin is just at the
+    end of the arm. In a shorter coupler the hole lies past the end, and takes nothing.
+
+    A CAD program gives a warning when a cut takes nothing. So this makes one solid of
+    the hole and `ribs`, which goes on past the pin. The chamfer between them guides the
+    pin into the hole, and is also why the programs do not cut them one by one.
+
+    The right half of the hole, with the panel at the top:
+
+        Y
+        |
+        6----5        1 past Y = 0, in the room for the ribs
+        |    |
+      --|-----`---    Y = 0, here the chamfer comes
+        |    |
+        |    4--3
+        1-------2     the back, with a slightly wider edge as at a screw
+    """
+    edge, edge_height = 0.4, 0.2
+    into_ribs = 1
+    radius = half(PANEL_PIN_ROOM)
+    with Sketch(Plane.XY) as section:
+        (
+            Outline(0, -base)  # 1
+            .line_to(radius + edge, -base)  # 2
+            .line_to(radius + edge, edge_height - base)  # 3
+            .line_to(radius, edge_height - base)  # 4
+            .line_to(radius, into_ribs)  # 5
+            .line_to(0, into_ribs)  # 6
+            .close()
+        )
+    hole = section.revolve(Axis.Y).at(x=x, z=PANEL_PIN_Z)
+    return (ribs + hole).chamfer(edge, Edges.between(ribs.bottom, hole.side))
 
 
 def pin():

@@ -56,12 +56,21 @@ from coupler_marks import (
     middle_cross,
     middle_of,
 )
-from coupler_mounting import BACK_CHAMFER, bushing_room, bushing_wall, pin, screw_hole
+from coupler_mounting import (
+    BACK_CHAMFER,
+    bushing_room,
+    bushing_wall,
+    pin,
+    screw_hole,
+    with_panel_pin_room,
+)
 from hub75_panel import (
     BAY_RADIUS,
     EDGE_RIB_BOTTOM,
     EDGE_RIB_TOP,
     EDGE_SCREW_Z,
+    PANEL_PIN_PAST,
+    PANEL_PIN_X,
     PIN_X,
     PIN_Z,
     RIB_X,
@@ -176,7 +185,12 @@ class CornerCoupler:
         # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
         # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, half(self.wall) - 0.05)
-        body = (body - ribs).fillet(tip, Edges.between(cross.side, ribs.side))
+        room = ribs
+        if self.right:
+            # The right corner is at a left panel, which has a pin. This is drawn as the
+            # left corner, and `build` mirrors it. So here the pin is at the other side.
+            room = with_panel_pin_room(ribs, self.base, x=-PANEL_PIN_X)
+        body = (body - room).fillet(tip, Edges.between(cross.side, ribs.side))
         with Sketch(Plane.XZ.offset(self.base)) as drawing:
             bushing_wall(rib_right, BUSHING_Z, self.wall, tip)
         # `build` cuts the room for the bushing later.
@@ -228,8 +242,8 @@ class CornerCoupler:
              Z
              |######################
            ##1---------------------2    rib_top
-           ##|                     |    1 mm past the end of the arm, so that it
-           ##|                     |    is open there
+           ##|                     |    past the end of the arm, so that it is open
+           ##|                     |    there, and past the pin of a left panel
            ##|        .------------3    rib_bottom
            ##|       4#############
            ##|      |###                4: the round corner of the bay
@@ -237,7 +251,7 @@ class CornerCoupler:
            ##6------5
         rib_left  rib_right
         """
-        past = reach + 1
+        past = cadmath.max(reach + 1, PANEL_PIN_PAST)
         with Sketch(Plane.XZ) as drawing:
             (
                 Outline(rib_left, rib_top)  # 1
