@@ -55,12 +55,20 @@ from coupler_marks import (
     middle_cross,
     middle_of,
 )
-from coupler_mounting import bushing_room, bushing_wall, pin, ridge, screw_hole
+from coupler_mounting import (
+    bushing_room,
+    bushing_wall,
+    pin,
+    ridge,
+    screw_hole,
+    with_panel_pin_room,
+)
 from hub75_panel import (
     BAY_RADIUS,
     EDGE_RIB_BOTTOM,
     EDGE_RIB_TOP,
     EDGE_SCREW_Z,
+    PANEL_PIN_PAST,
     PIN_X,
     PIN_Z,
     RIB_X,
@@ -182,7 +190,8 @@ class EdgeCoupler:
         # Round the sharp ends of the guides, where a rib cuts the round end of an arm.
         # Less than half the wall, because a thin wall has no room for 1.5.
         tip = cadmath.min(1.5, half(self.wall) - 0.05)
-        body = (body - ribs).fillet(tip, Edges.between(cross.side, ribs.side))
+        room = with_panel_pin_room(ribs, self.base)
+        body = (body - room).fillet(tip, Edges.between(cross.side, ribs.side))
         return body + self._bushing_walls(rib_x, tip)
 
     def _bushing_walls(self, rib_x, tip):
@@ -278,8 +287,8 @@ class EdgeCoupler:
             Z
             |  ##################
             1-------------------2    rib_top
-            |                   |    1 mm past the end of the arm, so that it
-            |                   |    is open there
+            |                   |    past the end of the arm, so that it is open
+            |                   |    there, and past the pin of the left panel
             |        .----------3    rib_bottom
             |       4###########
             |      |###              4: the round corner of the bay
@@ -288,7 +297,7 @@ class EdgeCoupler:
             6------5
                  rib_x
         """
-        past = reach + 1
+        past = cadmath.max(reach + 1, PANEL_PIN_PAST)
         with Sketch(Plane.XZ) as drawing:
             right = (
                 Outline(0, rib_top)  # 1
