@@ -1,0 +1,3 @@
+import_paths:
+  - ../hub75_coupler_shared
+  - ../hub75_center_coupler

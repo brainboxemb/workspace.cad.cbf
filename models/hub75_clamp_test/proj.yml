@@ -1,0 +1,4 @@
+import_paths:
+  - ../hub75_coupler_shared
+  - ../hub75_corner_coupler_left
+  - ../hub75_tube_clamp
