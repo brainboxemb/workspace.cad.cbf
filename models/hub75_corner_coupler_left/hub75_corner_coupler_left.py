@@ -7,7 +7,7 @@ There are three kinds of corner coupler, each for the left and the right:
 
     Standard        with nothing to hold a tube: this model
     Tube rail       with a rail, on which a loose tube clamp slides
-    Tube receiver   with a groove, into which a tube clamp slides
+    Tube receiver   with a groove, in which a tube clamp clicks
 
 ---
 title: HUB75 corner coupler left, standard

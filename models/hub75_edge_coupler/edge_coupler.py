@@ -67,9 +67,12 @@ from hub75_panel import (
     SCREW_X,
 )
 from tube_clamp import (
+    FLOOR,
     WALL_FRONT,
     clamp_room,
-    receiver_foot,
+    finger_nub,
+    finger_room,
+    finger_slits,
     receiver_groove,
     tube_rail,
 )
@@ -196,22 +199,34 @@ class EdgeCoupler:
 
                #    #############    #      WALL_FRONT
                #    #############    #
-               # || ############# || #      a rail, or a foot with a groove
+               # || ############# || #      a rail, or a groove with a click
             #############################
             #############################   the back
                  -CLAMP_X     CLAMP_X
         """
-        body = body + self._wall(top)
-        body = body - clamp_room(self.guide).move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
         if self.tube == "rail":
-            return body + tube_rail().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
-        body = body + receiver_foot().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
-        return body - receiver_groove().move(x=-CLAMP_X).pattern(BOTH_CLAMPS)
+            body = body + self._wall(top)
+            room = clamp_room(self.guide, FLOOR).move(x=-CLAMP_X)
+            rail = tube_rail().move(x=-CLAMP_X)
+            return body - room.pattern(BOTH_CLAMPS) + rail.pattern(BOTH_CLAMPS)
 
-    def _wall(self, top):
+        # The groove is wider than the room for the other clamp, and so is the wall.
+        body = body + self._wall(top, inside=3.2, outside=2, foot_radius=2.5)
+        room = clamp_room(self.guide, WALL_FRONT).move(x=-CLAMP_X)
+        groove = receiver_groove().move(x=-CLAMP_X)
+        body = body - room.pattern(BOTH_CLAMPS) - groove.pattern(BOTH_CLAMPS)
+        # The click.
+        room = finger_room(self.base).move(x=-CLAMP_X)
+        slits = finger_slits(self.base).move(x=-CLAMP_X)
+        nub = finger_nub(self.base).move(x=-CLAMP_X)
+        body = body - room.pattern(BOTH_CLAMPS) - slits.pattern(BOTH_CLAMPS)
+        return body + nub.pattern(BOTH_CLAMPS)
+
+    def _wall(self, top, inside=0, outside=0, foot_radius=WALL_RADIUS):
         r"""The wall outside the display, on the guide around the edge.
 
-        The right half is drawn, and mirrored to the left. All corners are round:
+        The right half is drawn, and mirrored to the left. All corners are round. The
+        high part gets wider by `inside` to the middle, and by `outside` to the end.
 
             Z
             |        5-------4           WALL_TOP
@@ -226,10 +241,10 @@ class EdgeCoupler:
                 Outline(0, top - 1)  # 0
                 .line_to(34, top - 1)  # 1
                 .line_to(34, top)  # 2
-                .line_to(29.4, top, radius=WALL_RADIUS)  # 3
-                .line_to(27.8, WALL_TOP, radius=WALL_RADIUS)  # 4
-                .line_to(13.7, WALL_TOP, radius=WALL_RADIUS)  # 5
-                .line_to(10.7, WALL_MIDDLE, radius=WALL_RADIUS)  # 6
+                .line_to(29.4 + outside, top, radius=foot_radius)  # 3
+                .line_to(27.8 + outside, WALL_TOP, radius=WALL_RADIUS)  # 4
+                .line_to(13.7 - inside, WALL_TOP, radius=WALL_RADIUS)  # 5
+                .line_to(10.7 - inside, WALL_MIDDLE, radius=WALL_RADIUS)  # 6
                 .line_to(0, WALL_MIDDLE)  # 7
                 .close()
             )

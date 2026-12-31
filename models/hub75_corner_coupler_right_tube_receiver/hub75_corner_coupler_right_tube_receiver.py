@@ -8,7 +8,7 @@ There are three kinds of corner coupler, each for the left and the right:
 
     Standard        with nothing to hold a tube
     Tube rail       with a rail, on which a loose tube clamp slides
-    Tube receiver   with a groove, into which a tube clamp slides: this model
+    Tube receiver   with a groove, in which a tube clamp clicks: this model
 
 ---
 title: HUB75 corner coupler right, tube receiver
@@ -17,14 +17,14 @@ source: >-
   the CBPF catalog
 expected:
   solids: 1
-  volume: 11043.5690
+  volume: 10709.4420
   minimum: [-40, -3, -40]
   maximum: [19.5, 6, 19.5]
   reason: >-
-    For Medium, 11075.5374 from the verification of the CBPF catalog, and by hand what
-    is different here. As on the standard one, the round ends of the guides take 45.446,
-    and the outer wall and the ruler leave 5.691 and 0.129. The groove is a `Dovetail`,
-    and ends at the floor of the room: 7.658 more.
+    By hand, for Medium. The version of before had 11043.5690, which was calculated from
+    the verification of the CBPF catalog. Its groove is filled again, 823.744 more, and
+    the new groove with the room for the finger takes 1174.223. The nub is 16.320, and a
+    line of the ruler of which a slit takes the end 0.032.
 """
 
 from corner_coupler import CornerCoupler

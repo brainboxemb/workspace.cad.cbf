@@ -8,7 +8,7 @@ There are three kinds of edge coupler:
 
     Standard        with nothing to hold a tube
     Tube rail       with two rails, on which a loose tube clamp slides
-    Tube receiver   with two grooves, into which a tube clamp slides: this model
+    Tube receiver   with two grooves, in which a tube clamp clicks: this model
 
 ---
 title: HUB75 edge coupler, tube receiver
@@ -17,14 +17,13 @@ source: >-
   CBPF catalog
 expected:
   solids: 1
-  volume: 14353.7750
+  volume: 14269.4580
   minimum: [-40, -3, -40]
   maximum: [40, 6, 18]
   reason: >-
-    For Medium, 14371.1098 from the verification of the CBPF catalog, and by hand what
-    is different here. The wall has rounder sizes, lies closed on the guide, and the
-    feet do not stick out of it: 31.478 less. The grooves are a `Dovetail`, and end at
-    the floor of the room: 13.374 more. The end lines of the ruler leave 0.770.
+    By hand, for Medium. The version of before had 14353.7750, which was calculated from
+    the verification of the CBPF catalog. The wall is wider, 547.449 more. The new
+    grooves with the fingers take 631.766 more than the old ones.
 """
 
 from edge_coupler import EdgeCoupler
