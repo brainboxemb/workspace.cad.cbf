@@ -14,6 +14,8 @@ can run with plain Python. The slide and the click are those of
 - **The clamps are 20 from the middle**, and 16 in Small. There the arm is only 30 long.
 - **In Small the foot of the wall is shorter.** Otherwise it sticks out past the round corner of the
   arm.
+- **In Large there is a hole for a pin of the panel**, as on
+  [the standard one](../hub75_edge_coupler/design.md).
 
 ## Volume of Medium
 
